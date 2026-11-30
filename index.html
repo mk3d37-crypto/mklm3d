@@ -306,7 +306,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.11 s";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.11 t";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1089,7 +1089,7 @@ function construireDemande() {
     '<div class="cases">' + dCase("d2S1", "1 Boule de Noël Statique = 2,5 €") + '</div><div class="cases">' + dCase("d2S5", "5 Boules de Noël Statique = 10 €") + '</div>' +
     '<div id="d2Total" style="margin:14px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;font-weight:700">Quantité totale : <span id="d2TotalN">0</span> boule(s)</div>';
   for (var j = 1; j <= 5; j++) {
-    b += '<div class="obj">' + dChamp("d2P" + j, "Prénoms") + '<label class="l">Couleur :</label><div class="cases">' + dCase("d2Or" + j, "Or") + dCase("d2Bl" + j, "Blanc") + dCase("d2Ro" + j, "Rouge") + dCase("d2Ve" + j, "Vert") + '</div>' + dChamp("d2Q" + j, "Quantité souhaitée", "number").replace("<input ", '<input min="0" max="99" inputmode="numeric" oninput="majTotalBoules()" ') + '</div>';
+    b += '<div class="obj">' + dChamp("d2P" + j, "Prénoms") + dChamp("d2C" + j, "Couleur") + dChamp("d2Q" + j, "Quantité souhaitée", "number").replace("<input ", '<input min="0" max="99" inputmode="numeric" oninput="majTotalBoules()" ') + '</div>';
   }
   b += '</div>' +
     '<div id="demMsg2" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn2" onclick="envoyerDemande(2)">Envoyer la demande</button>' +
@@ -1158,7 +1158,7 @@ function composerDemande(n) {
     if (choix.length) l.push("Formule : " + choix.join(", "));
     var prenoms = [], qtot = 0;
     for (var j = 1; j <= 5; j++) {
-      var cou = dCoches([["d2Or" + j, "or"], ["d2Bl" + j, "blanc"], ["d2Ro" + j, "rouge"], ["d2Ve" + j, "vert"]]);
+      var cou = dV("d2C" + j) ? [dV("d2C" + j)] : [];
       if (dV("d2P" + j)) prenoms.push(dV("d2P" + j));
       var qj = Math.max(0, Math.min(99, parseInt(dV("d2Q" + j), 10) || 0));
       qtot += qj;
