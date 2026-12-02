@@ -46,7 +46,7 @@ body.lecture .seulement-lecture{display:block}
 @media (min-width:900px){
 :root{--larg:min(100vw,max(50vw,560px))}
 body{max-width:var(--larg);margin-left:auto;margin-right:auto;box-sizing:border-box}
-html body .plein,html body #fRepos,html body #fImp,html body #camera{inset:0 auto 0 50%;width:var(--larg);margin-left:calc(var(--larg) / -2);box-sizing:border-box}
+html body .plein,html body #fRepos,html body #fImp,html body #camera{inset:0;width:auto;margin-left:0;box-sizing:border-box;padding-left:calc((100vw - var(--larg)) / 2 + 16px);padding-right:calc((100vw - var(--larg)) / 2 + 16px)}
 }
 body.lecture .modif{display:none!important}
 .lect{display:none;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--jaune);border:1px solid var(--jaune);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
@@ -212,6 +212,20 @@ label.photo input{display:none}
 .md .mdvu{margin-top:8px;padding:8px 10px;border-radius:8px;background:#10243f;border:1px solid #2563eb;font-size:13px}
 .md .mdd{color:var(--doux);font-size:12px;margin-top:6px}
 .md button{margin-top:8px;width:100%}
+
+#bSuivi{display:block;width:100%;margin:0 0 12px;border-color:var(--accent);font-weight:700}
+#suChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+#suChips button{border-radius:999px;padding:6px 12px;font-size:13px;border-color:var(--bord)}
+#suChips button.sel{background:var(--accent);color:#1a1005;border-color:var(--accent);font-weight:700}
+.su{background:var(--panneau);border:1px solid var(--bord);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.su .suh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.su .suh b{font-size:15px;word-break:break-word}
+.su .barre{display:flex;gap:4px;margin:10px 0 4px}
+.su .barre i{flex:1;height:6px;border-radius:3px;background:#334155}
+.su .barre i.fait{background:var(--ok)}.su .barre i.ici{background:var(--accent)}
+.su .noms{display:flex;justify-content:space-between;font-size:10px;color:var(--doux)}
+.su .noms span.ici{color:var(--accent);font-weight:700}
+.su .phrase{margin-top:8px;font-size:14px}
 #demOk{background:var(--panneau);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}
 #demOk b{color:var(--ok)}
 .prodSel{margin-top:8px}
@@ -226,8 +240,10 @@ label.photo input{display:none}
 <header><h1>MKLM<span>3D</span><em class="lect">LECTURE SEULE</em></h1><div><div class="maj" id="maj"></div><div class="maj" id="lu"></div><div class="maj" id="version"></div></div></header>
 <div id="alerte"></div>
 <button class="grosbouton seulement-lecture" id="bDemande" style="margin:0 0 12px;border-color:var(--ok)" onclick="ouvrirDemande()">✎ Demande de commande</button>
+<button class="grosbouton seulement-lecture" id="bSuivi" onclick="ouvrirSuivi()">📋 Suivre mes commandes</button>
 <div id="contenu"></div>
 <p class="bas"><button id="bFil" onclick="ouvrirFil()">◎ Filaments</button><button id="bProd" onclick="ouvrirProd()">◫ Produits</button><button id="bPrix" class="modif" onclick="ouvrirPrix()">🧮 Prix</button><button id="bImp" onclick="ouvrirImp()">▤ À imprimer<span id="bImpN"></span></button><button id="bRepos" onclick="ouvrirRepos()">☾ Repos</button><button id="bouton" onclick="actualiser()">Actualiser</button></p>
+<div id="fSuivi" class="plein"><div class="tete"><b>📋 Suivi de mes commandes</b><button onclick="fermer('fSuivi')">Fermer</button></div><div id="suChips"></div><div id="suListe"></div></div>
 <div id="fDem" class="plein"><div class="tete"><b>✎ Demande de commande</b><button onclick="fermerDemande()">Fermer</button></div>
 <div id="demOk" style="display:none"></div>
 <div id="demChoix" class="choix"><div class="aide">Quel formulaire veux-tu remplir ?</div>
@@ -333,7 +349,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 a";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 b";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -434,7 +450,7 @@ function dessiner(nouveau) {
     if (estOuvert("fFact")) listeFact();
     if (estOuvert("fPrix")) calculerPrix();
   }
-  remplirProduits(); majMesDemandes();
+  remplirProduits(); majMesDemandes(); majBoutonSuivi(); if (document.getElementById("fSuivi").className.indexOf("ouvert") > -1) majSuivi();
 }
 function estOuvert(id) { return / ?ouvert$/.test(document.getElementById(id).className); }
 
@@ -1359,6 +1375,49 @@ function majMesDemandes() {
       '<button onclick="recommander(\'' + esc(r.rid) + '\')">↻ Recommander la même chose</button></div>';
   }).join("");
 }
+
+// ---------- 26.12 b : suivi des commandes (page de ta femme) + molette partout
+var SU = {filtre: "toutes"};
+var SU_ETAPES = ["Devis", "À imprimer", "Impression", "Prête", "Livrée"];
+function suEtape(code) {
+  return {recue: 0, vue: 0, devis: 0, accepte: 1, impression: 2, prete: 3, livree: 4}[code];
+}
+function suGroupe(code) {
+  return code === "recue" || code === "vue" || code === "devis" ? "devis" : code === "accepte" ? "imprimer" : code === "impression" ? "impression" : code === "prete" ? "prete" : "autre";
+}
+function ouvrirSuivi() {
+  if (!LECTURE) return;
+  majSuivi();
+  document.getElementById("fSuivi").className = "plein ouvert";
+}
+function suFiltre(f) { SU.filtre = f; majSuivi(); }
+function majSuivi() {
+  var etats = (ETAT && ETAT.demandes) || {}, liste = [];
+  Object.keys(etats).forEach(function (k) { var e = etats[k]; if (e && e.s !== "refuse") liste.push(e); });
+  var defs = [["toutes", "Toutes"], ["devis", "Devis"], ["imprimer", "À imprimer"], ["impression", "En impression"], ["prete", "Prêtes"]];
+  document.getElementById("suChips").innerHTML = defs.map(function (d) {
+    return '<button class="' + (SU.filtre === d[0] ? "sel" : "") + '" onclick="suFiltre(\'' + d[0] + '\')">' + d[1] + '</button>';
+  }).join("");
+  var vues = liste.filter(function (e) { return SU.filtre === "toutes" || suGroupe(e.s) === SU.filtre; });
+  document.getElementById("suListe").innerHTML = vues.length ? vues.map(function (e) {
+    var n = suEtape(e.s); if (n === undefined) n = 0;
+    var barre = SU_ETAPES.map(function (_, i) { return '<i class="' + (i < n ? "fait" : i === n ? "ici" : "") + '"></i>'; }).join("");
+    var noms = SU_ETAPES.map(function (t, i) { return '<span class="' + (i === n ? "ici" : "") + '">' + t + '</span>'; }).join("");
+    return '<div class="su"><div class="suh"><b>' + esc(e.client || "Commande") + '</b></div><div class="barre">' + barre + '</div><div class="noms">' + noms + '</div><div class="phrase">' + esc(e.t || "") + '</div></div>';
+  }).join("") : '<div class="aide">Aucune commande dans cette catégorie.</div>';
+}
+function majBoutonSuivi() {
+  var b = document.getElementById("bSuivi"); if (!b) return;
+  var etats = (ETAT && ETAT.demandes) || {}, n = 0;
+  Object.keys(etats).forEach(function (k) { var s = etats[k].s; if (s !== "livree" && s !== "refuse") n++; });
+  b.textContent = "📋 Suivre mes commandes" + (n ? " · " + n + " en cours" : "");
+}
+document.addEventListener("wheel", function (ev) {
+  var t = ev.target;
+  if (t && t.closest && t.closest(".plein")) return;
+  var o = document.querySelector(".plein.ouvert");
+  if (o) { o.scrollTop += ev.deltaY; ev.preventDefault(); }
+}, {passive: false});
 function recommander(rid) {
   var r = mdLire().filter(function (x) { return x.rid === rid; })[0];
   if (!r) return;
