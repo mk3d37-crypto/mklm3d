@@ -201,7 +201,25 @@ label.photo input{display:none}
 .coche .pastille{width:26px;height:26px;border-radius:7px}
 #etiApercu svg{width:120px;height:120px;background:#fff;border-radius:8px;padding:6px}
 #nbTeinteP{width:44px;height:44px;border-radius:10px;border:1px solid var(--bord);background:var(--panneau2);flex:none}
-#bFil,#bProd{border-color:var(--ok)}
+#bFil,#bProd,#bPrix{border-color:var(--ok)}
+#demMes h2{margin:22px 0 6px}
+.md{background:var(--panneau);border:1px solid var(--bord);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.md .mdh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.md .mdh b{font-size:15px;word-break:break-word}
+.md .mdst{flex:none;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#334155;color:#fff}
+.md .st-vue{background:#2563eb}.md .st-devis{background:#d97706}.md .st-accepte{background:#7c3aed}
+.md .st-impression{background:#0891b2}.md .st-prete{background:#16a34a}.md .st-livree{background:#475569}.md .st-refuse{background:#b91c1c}
+.md .mdvu{margin-top:8px;padding:8px 10px;border-radius:8px;background:#10243f;border:1px solid #2563eb;font-size:13px}
+.md .mdd{color:var(--doux);font-size:12px;margin-top:6px}
+.md button{margin-top:8px;width:100%}
+#demOk{background:var(--panneau);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}
+#demOk b{color:var(--ok)}
+.prodSel{margin-top:8px}
+.fichierMsg{font-size:13px;margin:6px 0;color:var(--doux)}
+#fPrix .res{background:var(--panneau);border:1px solid var(--bord);border-radius:12px;padding:12px 14px;margin-top:12px}
+#fPrix .res .l1{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
+#fPrix .res .l1 b{font-size:18px}
+#fPrix .res .anc{color:var(--doux);font-size:13px;border-top:1px dashed var(--bord);margin-top:6px;padding-top:6px}
 </style>
 </head>
 <body>
@@ -209,12 +227,13 @@ label.photo input{display:none}
 <div id="alerte"></div>
 <button class="grosbouton seulement-lecture" id="bDemande" style="margin:0 0 12px;border-color:var(--ok)" onclick="ouvrirDemande()">✎ Demande de commande</button>
 <div id="contenu"></div>
-<p class="bas"><button id="bFil" onclick="ouvrirFil()">◎ Filaments</button><button id="bProd" onclick="ouvrirProd()">◫ Produits</button><button id="bImp" onclick="ouvrirImp()">▤ À imprimer<span id="bImpN"></span></button><button id="bRepos" onclick="ouvrirRepos()">☾ Repos</button><button id="bouton" onclick="actualiser()">Actualiser</button></p>
+<p class="bas"><button id="bFil" onclick="ouvrirFil()">◎ Filaments</button><button id="bProd" onclick="ouvrirProd()">◫ Produits</button><button id="bPrix" class="modif" onclick="ouvrirPrix()">🧮 Prix</button><button id="bImp" onclick="ouvrirImp()">▤ À imprimer<span id="bImpN"></span></button><button id="bRepos" onclick="ouvrirRepos()">☾ Repos</button><button id="bouton" onclick="actualiser()">Actualiser</button></p>
 <div id="fDem" class="plein"><div class="tete"><b>✎ Demande de commande</b><button onclick="fermerDemande()">Fermer</button></div>
 <div id="demOk" style="display:none"></div>
 <div id="demChoix" class="choix"><div class="aide">Quel formulaire veux-tu remplir ?</div>
 <button onclick="choisirDemande(1)">Demande de devis ou de commande</button>
-<button onclick="choisirDemande(2)">Commande boule de Noël</button></div>
+<button onclick="choisirDemande(2)">Commande boule de Noël</button>
+<div id="demMes"></div></div>
 <div id="demF1" style="display:none"></div><div id="demF2" style="display:none"></div></div>
 <div id="fFil" class="plein"><div class="tete"><b>◎ Stock de filament</b><button onclick="fermer('fFil')">Fermer</button></div>
 <div class="deux2 modif"><div><button class="grosbouton ok" onclick="ouvrirNouvelle()">＋ Nouvelle bobine</button></div>
@@ -286,6 +305,14 @@ label.photo input{display:none}
 <div id="cBobBloc"><label for="cBobine" class="aide" style="display:block;margin-top:14px">Pour quelle bobine ?</label><select id="cBobine"></select></div>
 <div id="cErreur" style="color:#ffb3c0;font-size:13px;margin-top:8px"></div>
 <button class="grosbouton ok" id="cOk" onclick="envoyerCouleur()">Envoyer la couleur au PC</button></div>
+<div id="fPrix" class="plein"><div class="tete"><b>🧮 Calcul du prix</b><button onclick="fermer('fPrix')">Fermer</button></div>
+<div class="aide" id="pxAide">Les mêmes formules et réglages que « Calcul du prix » du Carnet.</div>
+<div class="deux2"><div><label class="l" for="pxH">Durée d'impression (h)</label><input class="champ" id="pxH" inputmode="decimal" placeholder="ex. 2,5 ou 2h30" oninput="calculerPrix()"></div>
+<div><label class="l" for="pxG">Poids (g)</label><input class="champ" id="pxG" inputmode="decimal" placeholder="ex. 206" oninput="calculerPrix()"></div></div>
+<label class="l" for="pxM">Imprimante</label><select id="pxM" onchange="calculerPrix()"></select>
+<label class="l" for="pxF">Matière</label><select id="pxF" onchange="calculerPrix()"></select>
+<div id="pxRes"></div></div>
+<input type="file" id="phFichier" accept="image/*" style="display:none" onchange="photoImpression(this)">
 <div id="fImp"><div class="tete"><b>▤ À imprimer</b><button onclick="fermerImp()">Fermer</button></div><div id="impListe"></div></div>
 <div id="fRepos"><div class="tete"><b>☾ Jour de repos</b><button onclick="fermerRepos()">Fermer</button></div>
 <div class="aide">Comme sur le PC : aucun devis ni aucune tâche n'est planifié ces jours-là.</div>
@@ -306,7 +333,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.11 t";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 a";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -344,6 +371,7 @@ function dessiner(nouveau) {
     document.getElementById("bImp").style.display = "none";
     document.getElementById("bFil").style.display = "none";
     document.getElementById("bProd").style.display = "none";
+    document.getElementById("bPrix").style.display = "none";
     return;
   }
   if (!ETAT) { document.getElementById("contenu").innerHTML = '<p class="aide">Chargement…</p>'; return; }
@@ -376,7 +404,8 @@ function dessiner(nouveau) {
       s += '<div class="client">' + esc(m.client) + '</div>';
       if (m.id) {
         if (ENVOYES[m.id]) s += '<div class="attente">✓ Récupération signalée. Le PC la prend en compte dans la minute.</div>';
-        else if (!LECTURE) s += '<button class="' + (f < 1 ? "" : "fort") + '" onclick="recuperee(' + Number(m.id) + ')">Récupérée ✓</button>';
+        else if (!LECTURE) s += '<button class="' + (f < 1 ? "" : "fort") + '" onclick="recuperee(' + Number(m.id) + ')">Récupérée ✓</button>' +
+          '<button class="modif" onclick="photoPour(' + Number(m.id) + ')">📷 Photo de la pièce</button>';
       }
     }
     if (m.prochaine) s += '<div class="prochaine">Ensuite : ' + esc(m.prochaine) + '</div>';
@@ -403,7 +432,9 @@ function dessiner(nouveau) {
     if (estOuvert("fFil")) listeFil();
     if (estOuvert("fProd")) listeProd();
     if (estOuvert("fFact")) listeFact();
+    if (estOuvert("fPrix")) calculerPrix();
   }
+  remplirProduits(); majMesDemandes();
 }
 function estOuvert(id) { return / ?ouvert$/.test(document.getElementById(id).className); }
 
@@ -455,7 +486,8 @@ function listeFact() {
     return '<label class="fact' + (FACT_COCHES[x.id] ? " coche" : "") + '">' +
       (LECTURE ? "" : '<input type="checkbox" ' + (FACT_COCHES[x.id] ? "checked " : "") + 'onchange="cocherFact(' + Number(x.id) + ', this.checked)">') +
       '<div class="corps"><div class="n">' + esc(x.client) + (x.quoi ? ' · ' + esc(x.quoi) : "") + '</div><div class="g">' + esc(d.join(" · ")) + '</div></div>' +
-      '<span class="prix">' + esc(x.montant) + '</span></label>';
+      '<span class="prix">' + esc(x.montant) + '</span>' +
+      (LECTURE ? "" : '<button class="modif" style="margin-left:8px;padding:6px 10px" onclick="event.preventDefault();event.stopPropagation();photoPour(' + Number(x.id) + ')">📷</button>') + '</label>';
   }).join("");
   var ch = l.filter(function (x) { return FACT_COCHES[x.id]; });
   var total = l.reduce(function (s, x) { return s + (Number(x.valeur) || 0); }, 0);
@@ -1030,7 +1062,7 @@ function retirerRepos(iso) {
 
 
 // ---------- « Demande de commande » (lien en lecture seule : seule chose que ce lien peut envoyer)
-var DEM = {rid: {}, envoi: false};
+var DEM = {rid: {}, envoi: false, envoye: {}};
 function dChamp(id, nom, type) { return '<label class="l" for="' + id + '">' + nom + '</label><input class="champ" id="' + id + '" type="' + (type || "text") + '" autocomplete="off">'; }
 function dCase(id, nom) { return '<label><input type="checkbox" id="' + id + '">' + nom + '</label>'; }
 function dEnsemble(n) {
@@ -1072,7 +1104,8 @@ function construireDemande() {
   var a = dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>';
   for (var i = 1; i <= 4; i++) {
-    a += '<div class="obj">' + dChamp("d1O" + i, "Objet " + i) + '<div class="deux2"><div>' + dChamp("d1Q" + i, "Quantité", "number") + '</div><div>' + dChamp("d1C" + i, "Couleur") + '</div></div>' +
+    a += '<div class="obj"><label class="l" for="d1S' + i + '">Objet ' + i + ' : choisir dans mes produits</label><select class="prodSel" id="d1S' + i + '" onchange="choisirProduit(' + i + ')"></select>' +
+      dChamp("d1O" + i, "Objet " + i + " (ou écris-le ici)") + '<div class="deux2"><div>' + dChamp("d1Q" + i, "Quantité", "number") + '</div><div>' + dChamp("d1C" + i, "Couleur") + '</div></div>' +
       '<label class="l">Dimensions en cm</label><div class="dim"><input class="champ" id="d1H' + i + '" placeholder="Hauteur" inputmode="decimal"><input class="champ" id="d1L' + i + '" placeholder="Largeur" inputmode="decimal">' +
       '<input class="champ" id="d1Lg' + i + '" placeholder="Longueur" inputmode="decimal"><input class="champ" id="d1D' + i + '" placeholder="Diamètre" inputmode="decimal"></div></div>';
   }
@@ -1080,6 +1113,8 @@ function construireDemande() {
     '<label class="l">L\'objet doit être</label><div class="cases">' + dCase("d1Uv", "Résistant aux U.V.") + dCase("d1Temp", "Température extrême") + dCase("d1Flex", "Flexible") + dCase("d1Sol", "Solide") + '</div>' +
     '<label class="l">Plateau d\'impression</label><div class="cases">' + dCase("d1PLisse", "Plateau lisse") + dCase("d1PTexture", "Plateau texturé") + dCase("d1PCarbone", "Plateau carbone") + '</div>' +
     '<label class="l">Qualité d\'impression (obligatoire)</label><div class="cases">' + dCase("d1QNormale", "Qualité normale") + dCase("d1QSup", "Qualité supérieure") + dCase("d1QExtreme", "Qualité extrême") + '</div></div>' +
+    '<div class="bloc"><h3>Fichier 3D (facultatif)</h3><div class="aide">STL, 3MF, STEP… 20 Mo au plus. Il est rangé tout seul dans Google Drive avec ta demande.</div>' +
+    '<input type="file" id="d1Fichier" onchange="fichierChoisi()" style="margin-top:8px;max-width:100%"><div class="fichierMsg" id="d1FichierMsg"></div></div>' +
     '<div id="demMsg1" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn1" onclick="envoyerDemande(1)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF1").innerHTML = a;
@@ -1095,7 +1130,7 @@ function construireDemande() {
     '<div id="demMsg2" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn2" onclick="envoyerDemande(2)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF2").innerHTML = b;
-  appliquerEns();
+  appliquerEns(); remplirProduits();
   ["d1QNormale", "d1QSup", "d1QExtreme"].forEach(function (id, k, tous) {       // une seule qualité à la fois
     document.getElementById(id).onchange = function () { if (this.checked) tous.forEach(function (autre) { if (autre !== id) document.getElementById(autre).checked = false; }); };
   });
@@ -1107,7 +1142,7 @@ function ouvrirDemande() {
   if (!CONFIG || !LECTURE) return;
   if (!document.getElementById("demF1").innerHTML) construireDemande();
   document.getElementById("demOk").style.display = "none";
-  retourDemande();
+  retourDemande(); remplirProduits(); majMesDemandes();
   document.getElementById("fDem").className = "plein ouvert";
 }
 function fermerDemande() { document.getElementById("fDem").className = "plein"; }
@@ -1193,10 +1228,25 @@ function envoyerDemande(n) {
   if (!DEM.rid[n]) DEM.rid[n] = nouvelIdDemande();       // même numéro si on réessaie : jamais deux commandes pour la même demande
   DEM.envoi = true; b.disabled = true; b.textContent = "Envoi…";
   function fini() { DEM.envoi = false; b.disabled = false; b.textContent = "Envoyer la demande"; }
-  envoyerAction("&action=demande&rid=" + DEM.rid[n] + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
-                "&texte=" + encodeURIComponent(d.texte),
-    function () {
+  var rid = DEM.rid[n], snap = snapshotForme(n), fic = n === 1 ? fichierPret() : null;
+  if (fic && fic.fichier && !DEM.envoye[rid]) {
+    b.textContent = "Envoi du fichier…";
+    lireBase64(fic.fichier, function (data) {
+      if (!data) { fic.echec = "le fichier n'a pas pu être lu"; envoyerSuite(); return; }
+      postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: fic.fichier.name, data: data}, function (ok) {
+        if (ok) DEM.envoye[rid] = true; else fic.echec = "le fichier n'est pas parti (réseau ?)";
+        envoyerSuite();
+      });
+    });
+  } else envoyerSuite();
+  function envoyerSuite() {
+    b.textContent = "Envoi…";
+    envoyerAction("&action=demande&rid=" + rid + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
+                "&texte=" + encodeURIComponent(d.texte) + (fic && fic.fichier && !fic.echec ? "&fichier=1" : ""),
+    function (rep) {
       fini(); DEM.rid[n] = null;
+      var fichierOk = !!(fic && fic.fichier && !fic.echec && rep && rep.fichier);
+      mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? fic.fichier.name : ""});
       var e0 = lireEns(), suite = "";
       if (d.ensemble) {
         if (e0 && e0.env.indexOf(n) < 0) { ecrireEns(null); suite = " Les deux demandes sont liées sous « " + d.ensemble + " »."; }
@@ -1206,9 +1256,220 @@ function envoyerDemande(n) {
       document.getElementById("demF" + n).innerHTML = ""; if (n === 1 || n === 2) { document.getElementById("demF1").innerHTML = ""; document.getElementById("demF2").innerHTML = ""; construireDemande(); }
       retourDemande();
       var ok = document.getElementById("demOk");
-      ok.textContent = "Ta demande est envoyée. Elle arrive sur le carnet dans quelques minutes." + suite; ok.style.display = "";
+      var fl = !fic ? "" : fichierOk ? "<br>📎 Fichier joint : " + esc(fic.fichier.name) + " (rangé dans Google Drive)"
+        : "<br>📎 Fichier <b>non joint</b> : " + esc(fic.echec || "Google ne l'a pas reçu") + ". La demande est partie sans lui : envoie-le autrement.";
+      ok.innerHTML = "<b>✓ Demande envoyée</b><br>" + (d.genre === "devis" ? "Devis" : "Commande") + " · « " + esc(d.client) + " »<br>" +
+        esc(d.texte).replace(/\n/g, "<br>") + fl +
+        "<br><br>Elle arrive sur le carnet dans quelques minutes. Suis-la plus bas dans « Mes demandes »." + esc(suite); ok.style.display = "";
+      majMesDemandes();
     },
     function () { fini(); m.textContent = "La demande n'est pas partie. Vérifie le réseau puis touche de nouveau « Envoyer la demande »."; }, true);
+  }
+}
+
+// ---------- 26.12 a : fichier joint, produits, « Mes demandes »
+var EXT_OK = ["stl", "3mf", "step", "stp", "obj", "amf", "zip"], FICHIER_MAX = 20 * 1024 * 1024;
+function fichierPret() {
+  var i = document.getElementById("d1Fichier"), f = i && i.files && i.files[0];
+  if (!f) return null;
+  var v = verifFichier(f);
+  return v ? {fichier: null, echec: v} : {fichier: f};
+}
+function verifFichier(f) {
+  var ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (f.name.indexOf(".") < 0 || EXT_OK.indexOf(ext) < 0) return "ce type de fichier n'est pas accepté (STL, 3MF, STEP, OBJ, ZIP)";
+  if (f.size > FICHIER_MAX) return "il fait " + (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo : trop gros (20 Mo au plus)";
+  return "";
+}
+function fichierChoisi() {
+  var m = document.getElementById("d1FichierMsg"), i = document.getElementById("d1Fichier"), f = i.files && i.files[0];
+  if (!f) { m.textContent = ""; return; }
+  var v = verifFichier(f);
+  m.style.color = v ? "#ffb3c0" : "";
+  m.textContent = v ? "Ce fichier ne sera pas joint : " + v + ". Ta demande partira quand même, sans lui."
+                    : "✓ « " + f.name + " » (" + (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo) sera joint à la demande.";
+}
+function lireBase64(f, fin) {
+  try {
+    var r = new FileReader();
+    r.onload = function () { var t = String(r.result || ""); fin(t.indexOf(",") >= 0 ? t.slice(t.indexOf(",") + 1) : ""); };
+    r.onerror = function () { fin(""); };
+    r.readAsDataURL(f);
+  } catch (e) { fin(""); }
+}
+// envoi d'un gros morceau au script (POST) ; la réponse n'est pas lisible depuis la page : on sait seulement si ça a été transmis
+function postFichier(corps, fin) {
+  var fait = false, ctrl = window.AbortController ? new AbortController() : null;
+  function fini(ok) { if (fait) return; fait = true; clearTimeout(to); fin(ok); }
+  var to = setTimeout(function () { if (ctrl) ctrl.abort(); fini(false); }, 170000);
+  try {
+    fetch(CONFIG.u, {method: "POST", mode: "no-cors", credentials: "omit", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                     body: JSON.stringify(corps), signal: ctrl ? ctrl.signal : undefined})
+      .then(function () { fini(true); }).catch(function () { fini(false); });
+  } catch (e) { fini(false); }
+}
+function remplirProduits() {
+  var ps = ((ETAT && ETAT.produits) || []).map(function (p) { return p.nom; }).filter(Boolean);
+  ps = ps.filter(function (n, k) { return ps.indexOf(n) === k; }).sort(function (a, b) { return a.localeCompare(b, "fr"); });
+  for (var i = 1; i <= 4; i++) {
+    var sel = document.getElementById("d1S" + i); if (!sel) continue;
+    var cle = ps.join("|");
+    if (sel.dataset.cle === cle) continue;
+    sel.dataset.cle = cle;
+    sel.innerHTML = '<option value="">' + (ps.length ? "Choisir dans la liste…" : "(liste des produits pas encore reçue)") + '</option>' +
+      ps.map(function (n, k) { return '<option value="' + k + '">' + esc(n) + '</option>'; }).join("") + '<option value="autre">Autre objet… (je l\'écris)</option>';
+    sel._noms = ps;
+  }
+}
+function choisirProduit(i) {
+  var sel = document.getElementById("d1S" + i), champ = document.getElementById("d1O" + i);
+  if (!sel || !champ || !sel.value) return;
+  if (sel.value === "autre") { champ.value = ""; champ.focus(); }
+  else if (sel._noms && sel._noms[Number(sel.value)]) champ.value = sel._noms[Number(sel.value)];
+  sel.value = "";
+}
+var MD_CLE = "mklm3d_mes_demandes";
+function mdLire() { try { var l = JSON.parse(localStorage.getItem(MD_CLE) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function mdAjouter(x) {
+  var l = mdLire().filter(function (r) { return r.rid !== x.rid; }); l.unshift(x);
+  try { localStorage.setItem(MD_CLE, JSON.stringify(l.slice(0, 30))); } catch (e) { /* stockage refusé : la liste ne sera pas gardée */ }
+}
+function snapshotForme(n) {
+  var o = {}, z = document.getElementById("demF" + n);
+  if (!z) return o;
+  Array.prototype.forEach.call(z.querySelectorAll("input,select"), function (e) {
+    if (!e.id || e.type === "file" || /Ens/.test(e.id) || /^d1S\d$/.test(e.id)) return;
+    o[e.id] = e.type === "checkbox" ? e.checked : e.value;
+  });
+  return o;
+}
+function dateCourte(ms) { var d = new Date(ms); return d.getDate() + "/" + (d.getMonth() + 1) + " à " + hm(ms); }
+function majMesDemandes() {
+  var z = document.getElementById("demMes"); if (!z) return;
+  var l = mdLire();
+  if (!l.length) { z.innerHTML = ""; return; }
+  var etats = (ETAT && ETAT.demandes) || {};
+  z.innerHTML = "<h2>Mes demandes</h2>" + l.map(function (r) {
+    var e = etats[r.rid], code, txt;
+    if (e) { code = e.s; txt = e.t; }
+    else { code = "attente"; txt = Date.now() - r.ms < 15 * 60000 ? "Envoyée" : "En attente du Carnet"; }
+    return '<div class="md"><div class="mdh"><b>' + esc(r.client) + '</b><span class="mdst st-' + esc(code) + '">' + esc(txt) + '</span></div>' +
+      (code === "vue" ? '<div class="mdvu">👁 Ton devis a été ouvert : il arrive bientôt.</div>' : "") +
+      '<div class="mdd">Envoyée le ' + dateCourte(r.ms) + (r.fichier ? " · 📎 " + esc(r.fichier) : "") + '</div>' +
+      '<button onclick="recommander(\'' + esc(r.rid) + '\')">↻ Recommander la même chose</button></div>';
+  }).join("");
+}
+function recommander(rid) {
+  var r = mdLire().filter(function (x) { return x.rid === rid; })[0];
+  if (!r) return;
+  var n = r.forme === 2 ? 2 : 1;
+  if (!document.getElementById("demF1").innerHTML) construireDemande();
+  choisirDemande(n);
+  DEM.rid[n] = null;
+  var o = r.champs || {};
+  Object.keys(o).forEach(function (id) {
+    var e = document.getElementById(id); if (!e) return;
+    if (e.type === "checkbox") e.checked = !!o[id]; else e.value = o[id];
+  });
+  if (n === 2) majTotalBoules();
+  var m = document.getElementById("demMsg" + n); if (m) m.textContent = "Demande reprise : vérifie, change ce que tu veux, puis envoie.";
+}
+
+// ---------- 26.12 a : photo de la pièce finie (iPhone) -> commande du Carnet
+var PH = {id: null};
+function photoPour(id) {
+  if (LECTURE || !CONFIG) return;
+  PH.id = id;
+  var i = document.getElementById("phFichier"); i.value = ""; i.click();
+}
+function photoImpression(inp) {
+  var f = inp.files && inp.files[0], id = PH.id; PH.id = null;
+  if (!f || !id) return;
+  var alerte = document.getElementById("alerte"), url = URL.createObjectURL(f), img = new Image();
+  alerte.innerHTML = '<div class="alerte">Photo : préparation…</div>';
+  img.onerror = function () { URL.revokeObjectURL(url); alerte.innerHTML = '<div class="alerte erreur">Cette photo n\'a pas pu être lue.</div>'; };
+  img.onload = function () {
+    var data = "";
+    [[900, .7], [900, .5], [700, .5], [550, .45], [420, .4]].some(function (c) {
+      var k = Math.min(1, c[0] / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      data = cv.toDataURL("image/jpeg", c[1]).split(",")[1] || "";
+      return data.length > 0 && data.length <= 105000;
+    });
+    URL.revokeObjectURL(url);
+    if (!data || data.length > 105000) { alerte.innerHTML = '<div class="alerte erreur">La photo est trop lourde même réduite.</div>'; return; }
+    postFichier({action: "photo_page", cle: CONFIG.k, id: id, data: data}, function (ok) {
+      alerte.innerHTML = ok ? '<div class="alerte">📷 Photo envoyée. Le Carnet la range dans la commande dans la minute (bouton « Photo » de la carte).</div>'
+                            : '<div class="alerte erreur">La photo n\'est pas partie (réseau ?). Réessaie.</div>';
+      setTimeout(function () { if (!alerte.dataset.erreur) alerte.innerHTML = ""; }, 12000);
+    });
+  };
+  img.src = url;
+}
+
+// ---------- 26.12 a : calculette de prix (mêmes formules que « Calcul du prix » du Carnet)
+function calcPrix(d, ancien) {
+  var g = function (k) { return Number(d[k]) || 0; };
+  if (ancien) d = Object.assign({}, d, {elec_h: 0.27, perte_pct: 0, quincaillerie: 0, assemblage: 0});
+  var r = {};
+  r.electricite = g("elec_h") * g("heures");
+  var prixG = g("bobine_poids") ? g("bobine_prix") / g("bobine_poids") : 0;
+  r.filament_g = g("grammes") * (1 + g("perte_pct") / 100);
+  if (g("grammes") > 0 && g("perte_pct") === 0) r.filament_g += 0.2;
+  r.filament = prixG * r.filament_g;
+  r.net = r.electricite + r.filament + g("prix_poncage") + g("prix_collage") + g("quincaillerie") + g("assemblage");
+  r.machine = g("machine_h") * g("heures");
+  r.sous_total = r.net + r.machine;
+  r.revient = r.sous_total + r.sous_total * g("marge_pct") / 100;
+  var div = 1 - Math.min(g("urssaf_pct"), 99) / 100;
+  r.urssaf = ancien ? r.revient * g("urssaf_pct") / 100 : r.revient / div - r.revient;
+  r.majoration = (r.revient + r.urssaf) * g("majoration_pct") / 100;
+  r.mon_prix = r.revient + r.urssaf + r.majoration;
+  r.client_ht = r.mon_prix + r.mon_prix * g("marge_client_pct") / 100;
+  r.urssaf_client = ancien ? r.client_ht * g("urssaf_pct") / 100 : r.client_ht / div - r.client_ht;
+  r.prix_client = r.client_ht + r.urssaf_client;
+  return r;
+}
+function arrondirPrix(x, mode, modes) {
+  if (mode === modes[1]) return Math.floor(x + 0.5 + 1e-9);
+  if (mode === modes[2]) return Math.round(x * 100) / 100;
+  return Math.round(Math.floor(x * 2 + 0.5 + 1e-9) / 2 * 100) / 100;
+}
+function lireHeures(t) {
+  t = String(t || "").trim().toLowerCase().replace(",", ".");
+  var m = /^(\d+(?:\.\d+)?)\s*h\s*(\d{1,2})?\s*(?:min|m)?$/.exec(t);
+  if (m) return Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0);
+  var v = Number(t); return isFinite(v) ? v : 0;
+}
+function ouvrirPrix() {
+  if (!CONFIG || LECTURE) return;
+  var p = ETAT && ETAT.prix, aide = document.getElementById("pxAide");
+  if (!p) { aide.textContent = "Mets à jour le Carnet sur le PC : il doit d'abord envoyer ses réglages de prix."; }
+  else {
+    aide.textContent = "Les mêmes formules et réglages que « Calcul du prix » du Carnet.";
+    var m = document.getElementById("pxM"), f = document.getElementById("pxF"), m0 = m.value, f0 = f.value;
+    m.innerHTML = p.machines.map(function (x, k) { return '<option value="' + k + '">' + esc(x.nom) + '</option>'; }).join("");
+    var noms = Object.keys(p.matieres).sort();
+    f.innerHTML = noms.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + ' (' + p.matieres[n].toFixed(2).replace(".", ",") + ' €/kg)</option>'; }).join("") +
+      '<option value="">Bobine par défaut (' + p.autre_kg.toFixed(2).replace(".", ",") + ' €/kg)</option>';
+    if (m0) m.value = m0; if (f0 !== "") f.value = f0;
+  }
+  ouvrir("fPrix"); calculerPrix();
+}
+function calculerPrix() {
+  var p = ETAT && ETAT.prix, z = document.getElementById("pxRes");
+  if (!p) { z.innerHTML = ""; return; }
+  var h = lireHeures(document.getElementById("pxH").value), g = Number(String(document.getElementById("pxG").value).replace(",", ".")) || 0;
+  if (!h || !g) { z.innerHTML = '<div class="aide" style="margin-top:12px">Écris la durée et le poids : les prix s\'affichent tout de suite.</div>'; return; }
+  var mach = p.machines[Number(document.getElementById("pxM").value) || 0] || {h: 0.11};
+  var nomF = document.getElementById("pxF").value, kg = nomF && p.matieres[nomF] != null ? p.matieres[nomF] : p.autre_kg;
+  var d = Object.assign({}, p.d, {heures: h, grammes: g, bobine_prix: kg, bobine_poids: 1000, machine_h: mach.h});
+  var r = calcPrix(d, false), a = calcPrix(d, true), eur = function (x) { return euro(x); };
+  z.innerHTML = '<div class="res"><div class="l1"><span>Mon prix</span><b>' + eur(Math.round(r.mon_prix * 100) / 100) + '</b></div>' +
+    '<div class="l1"><span>Prix conseillé au client</span><b>' + eur(Math.round(r.prix_client * 100) / 100) + '</b></div>' +
+    '<div class="anc">Ancien calcul (arrondi : ' + esc(p.arrondi) + ')<div class="l1"><span>Mon prix</span><span>' + eur(arrondirPrix(a.mon_prix, p.arrondi, p.arrondis)) +
+    '</span></div><div class="l1"><span>Prix conseillé au client</span><span>' + eur(arrondirPrix(a.prix_client, p.arrondi, p.arrondis)) + '</span></div></div></div>';
 }
 
 // Envoie une action au script Google (le Carnet du PC la prend dans la minute).
