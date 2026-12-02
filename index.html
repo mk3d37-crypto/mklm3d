@@ -349,7 +349,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 b";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 c";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1143,6 +1143,8 @@ function construireDemande() {
     b += '<div class="obj">' + dChamp("d2P" + j, "Prénoms") + dChamp("d2C" + j, "Couleur") + dChamp("d2Q" + j, "Quantité souhaitée", "number").replace("<input ", '<input min="0" max="99" inputmode="numeric" oninput="majTotalBoules()" ') + '</div>';
   }
   b += '</div>' +
+    '<div class="bloc"><h3>Fichiers 3D (facultatif)</h3><div class="aide">Jusqu\'à 3 fichiers (STL, 3MF, STEP…), 20 Mo au plus chacun. Ils sont rangés tout seuls dans Google Drive avec ta demande.</div>' +
+    '<input type="file" id="d2Fichier" multiple onchange="fichierChoisi(2)" style="margin-top:8px;max-width:100%"><div class="fichierMsg" id="d2FichierMsg"></div></div>' +
     '<div id="demMsg2" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn2" onclick="envoyerDemande(2)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF2").innerHTML = b;
@@ -1244,25 +1246,30 @@ function envoyerDemande(n) {
   if (!DEM.rid[n]) DEM.rid[n] = nouvelIdDemande();       // même numéro si on réessaie : jamais deux commandes pour la même demande
   DEM.envoi = true; b.disabled = true; b.textContent = "Envoi…";
   function fini() { DEM.envoi = false; b.disabled = false; b.textContent = "Envoyer la demande"; }
-  var rid = DEM.rid[n], snap = snapshotForme(n), fic = n === 1 ? fichierPret() : null;
-  if (fic && fic.fichier && !DEM.envoye[rid]) {
-    b.textContent = "Envoi du fichier…";
-    lireBase64(fic.fichier, function (data) {
-      if (!data) { fic.echec = "le fichier n'a pas pu être lu"; envoyerSuite(); return; }
-      postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: fic.fichier.name, data: data}, function (ok) {
-        if (ok) DEM.envoye[rid] = true; else fic.echec = "le fichier n'est pas parti (réseau ?)";
-        envoyerSuite();
+  var rid = DEM.rid[n], snap = snapshotForme(n), fic = fichierPret(n);
+  if (fic && fic.fichiers.length && !DEM.envoye[rid]) {
+    var restants = fic.fichiers.slice(), partis = 0;
+    (function suivant() {
+      var f = restants.shift();
+      if (!f) { if (partis) DEM.envoye[rid] = true; if (partis < fic.fichiers.length && !fic.echec) fic.echec = "tous les fichiers ne sont pas partis (réseau ?)"; fic.partis = partis; envoyerSuite(); return; }
+      b.textContent = "Envoi du fichier " + (partis + 1) + "/" + fic.fichiers.length + "…";
+      lireBase64(f, function (data) {
+        if (!data) { fic.echec = "« " + f.name + " » n'a pas pu être lu"; suivant(); return; }
+        postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: f.name, data: data}, function (ok) {
+          if (ok) partis++; else fic.echec = "« " + f.name + " » n'est pas parti (réseau ?)";
+          suivant();
+        });
       });
-    });
+    })();
   } else envoyerSuite();
   function envoyerSuite() {
     b.textContent = "Envoi…";
     envoyerAction("&action=demande&rid=" + rid + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
-                "&texte=" + encodeURIComponent(d.texte) + (fic && fic.fichier && !fic.echec ? "&fichier=1" : ""),
+                "&texte=" + encodeURIComponent(d.texte) + (fic && fic.fichiers.length && (DEM.envoye[rid] || fic.partis) ? "&fichier=1" : ""),
     function (rep) {
       fini(); DEM.rid[n] = null;
-      var fichierOk = !!(fic && fic.fichier && !fic.echec && rep && rep.fichier);
-      mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? fic.fichier.name : ""});
+      var fichierOk = !!(fic && fic.fichiers.length && (fic.partis || DEM.envoye[rid]) && rep && rep.fichier);
+      mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? fic.fichiers.slice(0, fic.partis || fic.fichiers.length).map(function (x) { return x.name; }).join(", ") : ""});
       var e0 = lireEns(), suite = "";
       if (d.ensemble) {
         if (e0 && e0.env.indexOf(n) < 0) { ecrireEns(null); suite = " Les deux demandes sont liées sous « " + d.ensemble + " »."; }
@@ -1272,8 +1279,8 @@ function envoyerDemande(n) {
       document.getElementById("demF" + n).innerHTML = ""; if (n === 1 || n === 2) { document.getElementById("demF1").innerHTML = ""; document.getElementById("demF2").innerHTML = ""; construireDemande(); }
       retourDemande();
       var ok = document.getElementById("demOk");
-      var fl = !fic ? "" : fichierOk ? "<br>📎 Fichier joint : " + esc(fic.fichier.name) + " (rangé dans Google Drive)"
-        : "<br>📎 Fichier <b>non joint</b> : " + esc(fic.echec || "Google ne l'a pas reçu") + ". La demande est partie sans lui : envoie-le autrement.";
+      var fl = !fic ? "" : fichierOk && !fic.echec ? "<br>📎 Joint : " + esc(fic.fichiers.map(function (x) { return x.name; }).join(", ")) + " (rangé dans Google Drive)"
+        : "<br>📎 Fichier <b>non joint</b> (au moins un) : " + esc(fic.echec || "Google ne l'a pas reçu") + ". La demande est partie : envoie-le autrement.";
       ok.innerHTML = "<b>✓ Demande envoyée</b><br>" + (d.genre === "devis" ? "Devis" : "Commande") + " · « " + esc(d.client) + " »<br>" +
         esc(d.texte).replace(/\n/g, "<br>") + fl +
         "<br><br>Elle arrive sur le carnet dans quelques minutes. Suis-la plus bas dans « Mes demandes »." + esc(suite); ok.style.display = "";
@@ -1285,11 +1292,16 @@ function envoyerDemande(n) {
 
 // ---------- 26.12 a : fichier joint, produits, « Mes demandes »
 var EXT_OK = ["stl", "3mf", "step", "stp", "obj", "amf", "zip"], FICHIER_MAX = 20 * 1024 * 1024;
-function fichierPret() {
-  var i = document.getElementById("d1Fichier"), f = i && i.files && i.files[0];
-  if (!f) return null;
-  var v = verifFichier(f);
-  return v ? {fichier: null, echec: v} : {fichier: f};
+function fichiersDe(n) {
+  var i = document.getElementById("d" + n + "Fichier");
+  return Array.prototype.slice.call((i && i.files) || [], 0, n === 2 ? 3 : 1);
+}
+function fichierPret(n) {
+  var liste = fichiersDe(n || 1);
+  if (!liste.length) return null;
+  var bons = [], echecs = [];
+  liste.forEach(function (f) { var v = verifFichier(f); if (v) echecs.push("« " + f.name + " » : " + v); else bons.push(f); });
+  return {fichier: bons[0] || null, fichiers: bons, echec: echecs.join(" ; ")};
 }
 function verifFichier(f) {
   var ext = (f.name.split(".").pop() || "").toLowerCase();
@@ -1297,13 +1309,20 @@ function verifFichier(f) {
   if (f.size > FICHIER_MAX) return "il fait " + (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo : trop gros (20 Mo au plus)";
   return "";
 }
-function fichierChoisi() {
-  var m = document.getElementById("d1FichierMsg"), i = document.getElementById("d1Fichier"), f = i.files && i.files[0];
-  if (!f) { m.textContent = ""; return; }
-  var v = verifFichier(f);
-  m.style.color = v ? "#ffb3c0" : "";
-  m.textContent = v ? "Ce fichier ne sera pas joint : " + v + ". Ta demande partira quand même, sans lui."
-                    : "✓ « " + f.name + " » (" + (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo) sera joint à la demande.";
+function fichierChoisi(n) {
+  n = n || 1;
+  var m = document.getElementById("d" + n + "FichierMsg"), liste = fichiersDe(n);
+  if (!liste.length) { m.textContent = ""; return; }
+  var txt = [], mal = false;
+  liste.forEach(function (f) {
+    var v = verifFichier(f);
+    if (v) { mal = true; txt.push("✗ « " + f.name + " » ne sera pas joint : " + v); }
+    else txt.push("✓ « " + f.name + " » (" + (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo) sera joint");
+  });
+  var i = document.getElementById("d" + n + "Fichier");
+  if (n === 2 && i.files.length > 3) { mal = true; txt.push("Seuls les 3 premiers fichiers seront joints."); }
+  m.style.color = mal ? "#ffb3c0" : "";
+  m.innerHTML = txt.map(esc).join("<br>");
 }
 function lireBase64(f, fin) {
   try {
@@ -1394,11 +1413,11 @@ function suFiltre(f) { SU.filtre = f; majSuivi(); }
 function majSuivi() {
   var etats = (ETAT && ETAT.demandes) || {}, liste = [];
   Object.keys(etats).forEach(function (k) { var e = etats[k]; if (e && e.s !== "refuse") liste.push(e); });
-  var defs = [["toutes", "Toutes"], ["devis", "Devis"], ["imprimer", "À imprimer"], ["impression", "En impression"], ["prete", "Prêtes"]];
+  var defs = [["toutes", "Toutes"], ["devis", "Devis"], ["imprimer", "À imprimer"], ["impression", "En impression"], ["prete", "Prêtes"], ["boules", "Boules de Noël"]];
   document.getElementById("suChips").innerHTML = defs.map(function (d) {
     return '<button class="' + (SU.filtre === d[0] ? "sel" : "") + '" onclick="suFiltre(\'' + d[0] + '\')">' + d[1] + '</button>';
   }).join("");
-  var vues = liste.filter(function (e) { return SU.filtre === "toutes" || suGroupe(e.s) === SU.filtre; });
+  var vues = liste.filter(function (e) { return SU.filtre === "toutes" || (SU.filtre === "boules" ? /^Boules de No/i.test(e.client || "") : suGroupe(e.s) === SU.filtre); });
   document.getElementById("suListe").innerHTML = vues.length ? vues.map(function (e) {
     var n = suEtape(e.s); if (n === undefined) n = 0;
     var barre = SU_ETAPES.map(function (_, i) { return '<i class="' + (i < n ? "fait" : i === n ? "ici" : "") + '"></i>'; }).join("");
