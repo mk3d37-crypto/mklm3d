@@ -351,7 +351,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 d";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 e";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1267,7 +1267,7 @@ function envoyerDemande(n) {
   function envoyerSuite() {
     b.textContent = "Envoi…";
     envoyerAction("&action=demande&rid=" + rid + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
-                "&texte=" + encodeURIComponent(d.texte) + (fic && fic.fichiers.length && (DEM.envoye[rid] || fic.partis) ? "&fichier=1" : ""),
+                "&texte=" + encodeURIComponent(d.texte + (fic && fic.echec ? "\nFICHIER A RECUPERER SUR DRIVE : " + fic.echec : "")) + (fic && fic.fichiers.length && (DEM.envoye[rid] || fic.partis) ? "&fichier=1" : ""),
     function (rep) {
       fini(); DEM.rid[n] = null;
       var fichierOk = !!(fic && fic.fichiers.length && (fic.partis || DEM.envoye[rid]) && rep && rep.fichier);
@@ -1282,7 +1282,7 @@ function envoyerDemande(n) {
       retourDemande();
       var ok = document.getElementById("demOk");
       var fl = !fic ? "" : fichierOk && !fic.echec ? "<br>📎 Joint : " + esc(fic.fichiers.map(function (x) { return x.name; }).join(", ")) + " (rangé dans Google Drive)"
-        : "<br>📎 Fichier <b>non joint</b> (au moins un) : " + esc(fic.echec || "Google ne l'a pas reçu") + ". La demande est partie : envoie-le autrement.";
+        : "<br>📎 Fichier <b>non joint</b> (au moins un) : " + esc(fic.echec || "Google ne l'a pas reçu") + ". La demande est partie. Dépose le fichier toi-même dans Google Drive, dans un sous-dossier de « pour devis » (ou « Fichier à imprimer ») au nom de l\'objet : le Carnet est prévenu.";
       ok.innerHTML = "<b>✓ Demande envoyée</b><br>" + (d.genre === "devis" ? "Devis" : "Commande") + " · « " + esc(d.client) + " »<br>" +
         esc(d.texte).replace(/\n/g, "<br>") + fl +
         "<br><br>Elle arrive sur le carnet dans quelques minutes. Suis-la plus bas dans « Mes demandes »." + esc(suite); ok.style.display = "";
