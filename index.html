@@ -351,7 +351,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 e";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 f";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1119,11 +1119,12 @@ function annulerEnsemble() {
   });
 }
 function construireDemande() {
-  var a = dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
+  var a = '<datalist id="listeMatieres"><option value="PLA"><option value="PETG"><option value="TPU"></datalist>' + dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>';
   for (var i = 1; i <= 4; i++) {
     a += '<div class="obj"><label class="l" for="d1S' + i + '">Objet ' + i + ' : choisir dans mes produits</label><select class="prodSel" id="d1S' + i + '" onchange="choisirProduit(' + i + ')"></select>' +
       dChamp("d1O" + i, "Objet " + i + " (ou écris-le ici)") + '<div class="deux2"><div>' + dChamp("d1Q" + i, "Quantité", "number") + '</div><div>' + dChamp("d1C" + i, "Couleur") + '</div></div>' +
+      dChamp("d1M" + i, "Matière (PLA, PETG, TPU… ou ce que tu veux)").replace("<input ", '<input list="listeMatieres" ') +
       '<label class="l">Dimensions en cm</label><div class="dim"><input class="champ" id="d1H' + i + '" placeholder="Hauteur" inputmode="decimal"><input class="champ" id="d1L' + i + '" placeholder="Largeur" inputmode="decimal">' +
       '<input class="champ" id="d1Lg' + i + '" placeholder="Longueur" inputmode="decimal"><input class="champ" id="d1D' + i + '" placeholder="Diamètre" inputmode="decimal"></div></div>';
   }
@@ -1185,31 +1186,37 @@ function dV(id) { var e = document.getElementById(id); return e ? e.value.trim()
 function dC(id) { var e = document.getElementById(id); return !!(e && e.checked); }
 function dCoches(liste) { return liste.filter(function (x) { return dC(x[0]); }).map(function (x) { return x[1]; }); }
 function composerDemande(n) {
-  var l = [], erreur = "", client = "", genre = "commande";
+  var l = [], erreur = "", client = "", genre = "commande", manque = [];
   if (n === 1) {
-    if (!dC("d1Devis") && !dC("d1Commande")) erreur = "Coche « Devis » ou « Commande » en haut du formulaire.";
+    if (!dC("d1Devis") && !dC("d1Commande")) manque.push("En haut : coche « Devis » ou « Commande »");
     genre = dC("d1Devis") ? "devis" : "commande";
     l.push(genre === "devis" ? "DEMANDE DE DEVIS" : "DEMANDE DE COMMANDE");
     var objets = 0;
     for (var i = 1; i <= 4; i++) {
-      if (!dV("d1O" + i)) continue;
+      if (!dV("d1O" + i)) {
+        if (dV("d1Q" + i) || dV("d1C" + i) || dV("d1M" + i) || dV("d1H" + i) || dV("d1L" + i) || dV("d1Lg" + i) || dV("d1D" + i)) manque.push("Objet " + i + " : le nom de l'objet");
+        continue;
+      }
       objets++;
+      if (!dV("d1Q" + i)) manque.push("Objet " + i + " : la quantité");
+      if (!dV("d1C" + i)) manque.push("Objet " + i + " : la couleur");
+      if (!dV("d1M" + i)) manque.push("Objet " + i + " : la matière (PLA, PETG…)");
       if (objets === 1) client = dV("d1O" + i);
       var dims = [["H", "d1H"], ["L", "d1L"], ["Lg", "d1Lg"], ["Ø", "d1D"]].filter(function (x) { return dV(x[1] + i); })
         .map(function (x) { return x[0] + " " + dV(x[1] + i); }).join(" × ");
-      l.push("Objet " + i + " : " + dV("d1O" + i) + (dV("d1Q" + i) ? " · quantité " + dV("d1Q" + i) : "") + (dV("d1C" + i) ? " · couleur " + dV("d1C" + i) : "") + (dims ? " · " + dims + " cm" : ""));
+      l.push("Objet " + i + " : " + dV("d1O" + i) + (dV("d1Q" + i) ? " · quantité " + dV("d1Q" + i) : "") + (dV("d1C" + i) ? " · couleur " + dV("d1C" + i) : "") + (dV("d1M" + i) ? " · matière " + dV("d1M" + i) : "") + (dims ? " · " + dims + " cm" : ""));
     }
-    if (!erreur && !objets) erreur = "Décris au moins un objet.";
+    if (!objets && !manque.length) manque.push("Objet 1 : décris au moins un objet");
     var ut = dCoches([["d1Int", "intérieur"], ["d1Ext", "extérieur"]]); if (ut.length) l.push("Utilisation : " + ut.join(", "));
     var doit = dCoches([["d1Uv", "résistant aux U.V."], ["d1Temp", "température extrême"], ["d1Flex", "flexible"], ["d1Sol", "solide"]]); if (doit.length) l.push("L'objet doit être : " + doit.join(", "));
-    if (!erreur && !dC("d1QNormale") && !dC("d1QSup") && !dC("d1QExtreme")) erreur = "Choisis la qualité d'impression (normale, supérieure ou extrême).";
+    if (!dC("d1QNormale") && !dC("d1QSup") && !dC("d1QExtreme")) manque.push("La qualité d'impression (normale, supérieure ou extrême)");
     l.push("Qualité : " + (dC("d1QExtreme") ? "extrême (buse 0,2 · couche la plus fine · Prusa XL)" : dC("d1QSup") ? "supérieure (buse 0,4 · couche la plus fine · Prusa XL)" : "normale (buse 0,4 · couche 0,2)"));
     var pl = dCoches([["d1PLisse", "lisse"], ["d1PTexture", "texturé"], ["d1PCarbone", "carbone"]]); if (pl.length) l.push("Plateau : " + pl.join(", "));
     client = client ? ((genre === "devis" ? "Devis : " : "Commande : ") + client) : "";
   } else {
     l.push("COMMANDE BOULE DE NOËL");
     var choix = dCoches([["d2T1", "1 boule tournante (4 €)"], ["d2T5", "5 boules tournantes (15 €)"], ["d2S1", "1 boule statique (2,5 €)"], ["d2S5", "5 boules statiques (10 €)"]]);
-    if (!erreur && !choix.length) erreur = "Coche au moins une formule (1 ou 5 boules).";
+    if (!choix.length) manque.push("La formule (1 ou 5 boules)");
     if (choix.length) l.push("Formule : " + choix.join(", "));
     var prenoms = [], qtot = 0;
     for (var j = 1; j <= 5; j++) {
@@ -1217,16 +1224,23 @@ function composerDemande(n) {
       if (dV("d2P" + j)) prenoms.push(dV("d2P" + j));
       var qj = Math.max(0, Math.min(99, parseInt(dV("d2Q" + j), 10) || 0));
       qtot += qj;
+      if (dV("d2P" + j) || cou.length || qj) {
+        if (!dV("d2P" + j)) manque.push("Boule " + j + " : le prénom");
+        if (!cou.length) manque.push("Boule " + j + " : la couleur");
+        if (!qj) manque.push("Boule " + j + " : la quantité");
+      }
       if (dV("d2P" + j) || cou.length || qj) l.push("Boule " + j + " : " + (dV("d2P" + j) || "(sans prénom)") + (cou.length ? " · " + cou.join(", ") : "") + (qj ? " · quantité " + qj : ""));
     }
+    if (!qtot && !manque.length) manque.push("Boule 1 : le prénom, la couleur et la quantité");
     if (qtot) l.push("Quantité totale : " + qtot);
     client = "Boules de Noël" + (prenoms.length ? " : " + prenoms.join(", ") : "");
   }
   client = client.slice(0, 80);
   var coche = dC("d" + n + "Ens"), nomEns = dV("d" + n + "EnsNom").slice(0, 60), eo = lireEns();
+  if (coche && !nomEns) manque.push("Le nom de l'ensemble (par exemple « Noël Dupont »)");
+  if (manque.length) erreur = "Il manque :\n• " + manque.join("\n• ");
   if (!erreur && eo && eo.env.indexOf(n) < 0 && !coche)
     erreur = "Tu as indiqué que ça va avec « " + eo.nom + " » : coche la case « Cette demande va avec une autre demande » (ou touche « Ce n'est finalement pas lié »).";
-  if (!erreur && coche && !nomEns) erreur = "Écris le nom de l'ensemble (par exemple « Noël Dupont »).";
   var ensemble = coche ? nomEns : "";
   if (ensemble) l.unshift("ENSEMBLE : " + ensemble);
   var texte = l.join("\n");
@@ -1243,7 +1257,7 @@ function envoyerDemande(n) {
   if (DEM.envoi) return;
   var m = document.getElementById("demMsg" + n), b = document.getElementById("demBtn" + n);
   var d = composerDemande(n);
-  if (d.erreur) { m.textContent = d.erreur; return; }
+  if (d.erreur) { m.style.whiteSpace = "pre-line"; m.textContent = d.erreur; try { m.scrollIntoView({block: "center", behavior: "smooth"}); } catch (x) {} return; }
   m.textContent = "";
   if (!DEM.rid[n]) DEM.rid[n] = nouvelIdDemande();       // même numéro si on réessaie : jamais deux commandes pour la même demande
   DEM.envoi = true; b.disabled = true; b.textContent = "Envoi…";
