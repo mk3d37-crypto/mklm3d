@@ -351,7 +351,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 g";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 h";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1124,8 +1124,9 @@ function construireDemande() {
   for (var i = 1; i <= 4; i++) {
     a += '<div class="obj"><label class="l" for="d1S' + i + '">Objet ' + i + ' : choisir dans mes produits</label><select class="prodSel" id="d1S' + i + '" onchange="choisirProduit(' + i + ')"></select>' +
       dChamp("d1O" + i, "Objet " + i + " (ou écris-le ici)") + '<div class="deux2"><div>' + dChamp("d1Q" + i, "Quantité", "number") + '</div><div>' + dChamp("d1C" + i, "Couleur") + '</div></div>' +
-      '<label class="l">Matière</label><div class="cases">' + dCase("d1MP" + i, "PLA") + dCase("d1MG" + i, "PETG") + '</div>' +
-      dChamp("d1M" + i, "Autre matière (écris-la ici : TPU, ABS…)") +
+      '<label class="l">Matière (obligatoire)</label><div class="cases" style="flex-wrap:nowrap;align-items:center;gap:6px 14px">' + dCase("d1MP" + i, "PLA") + dCase("d1MG" + i, "PETG") +
+      '<label for="d1M' + i + '" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:15px;color:var(--texte)"><span style="white-space:nowrap">Autre matière</span>' +
+      '<input class="champ" id="d1M' + i + '" type="text" autocomplete="off" style="flex:1;min-width:0;padding:8px 10px;font-size:14px"></label></div>' +
       '<label class="l">Dimensions en cm</label><div class="dim"><input class="champ" id="d1H' + i + '" placeholder="Hauteur" inputmode="decimal"><input class="champ" id="d1L' + i + '" placeholder="Largeur" inputmode="decimal">' +
       '<input class="champ" id="d1Lg' + i + '" placeholder="Longueur" inputmode="decimal"><input class="champ" id="d1D' + i + '" placeholder="Diamètre" inputmode="decimal"></div></div>';
   }
