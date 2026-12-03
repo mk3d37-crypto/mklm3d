@@ -351,7 +351,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 f";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 g";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1119,12 +1119,13 @@ function annulerEnsemble() {
   });
 }
 function construireDemande() {
-  var a = '<datalist id="listeMatieres"><option value="PLA"><option value="PETG"><option value="TPU"></datalist>' + dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
+  var a = dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>';
   for (var i = 1; i <= 4; i++) {
     a += '<div class="obj"><label class="l" for="d1S' + i + '">Objet ' + i + ' : choisir dans mes produits</label><select class="prodSel" id="d1S' + i + '" onchange="choisirProduit(' + i + ')"></select>' +
       dChamp("d1O" + i, "Objet " + i + " (ou écris-le ici)") + '<div class="deux2"><div>' + dChamp("d1Q" + i, "Quantité", "number") + '</div><div>' + dChamp("d1C" + i, "Couleur") + '</div></div>' +
-      dChamp("d1M" + i, "Matière (PLA, PETG, TPU… ou ce que tu veux)").replace("<input ", '<input list="listeMatieres" ') +
+      '<label class="l">Matière</label><div class="cases">' + dCase("d1MP" + i, "PLA") + dCase("d1MG" + i, "PETG") + '</div>' +
+      dChamp("d1M" + i, "Autre matière (écris-la ici : TPU, ABS…)") +
       '<label class="l">Dimensions en cm</label><div class="dim"><input class="champ" id="d1H' + i + '" placeholder="Hauteur" inputmode="decimal"><input class="champ" id="d1L' + i + '" placeholder="Largeur" inputmode="decimal">' +
       '<input class="champ" id="d1Lg' + i + '" placeholder="Longueur" inputmode="decimal"><input class="champ" id="d1D' + i + '" placeholder="Diamètre" inputmode="decimal"></div></div>';
   }
@@ -1185,6 +1186,10 @@ function majTotalBoules() { var t = 0; for (var j = 1; j <= 5; j++) { t += Math.
 function dV(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
 function dC(id) { var e = document.getElementById(id); return !!(e && e.checked); }
 function dCoches(liste) { return liste.filter(function (x) { return dC(x[0]); }).map(function (x) { return x[1]; }); }
+function matiereObjet(i) {
+  var m = []; if (dC("d1MP" + i)) m.push("PLA"); if (dC("d1MG" + i)) m.push("PETG"); if (dV("d1M" + i)) m.push(dV("d1M" + i));
+  return m.join(" + ");
+}
 function composerDemande(n) {
   var l = [], erreur = "", client = "", genre = "commande", manque = [];
   if (n === 1) {
@@ -1194,17 +1199,17 @@ function composerDemande(n) {
     var objets = 0;
     for (var i = 1; i <= 4; i++) {
       if (!dV("d1O" + i)) {
-        if (dV("d1Q" + i) || dV("d1C" + i) || dV("d1M" + i) || dV("d1H" + i) || dV("d1L" + i) || dV("d1Lg" + i) || dV("d1D" + i)) manque.push("Objet " + i + " : le nom de l'objet");
+        if (dV("d1Q" + i) || dV("d1C" + i) || matiereObjet(i) || dV("d1H" + i) || dV("d1L" + i) || dV("d1Lg" + i) || dV("d1D" + i)) manque.push("Objet " + i + " : le nom de l'objet");
         continue;
       }
       objets++;
       if (!dV("d1Q" + i)) manque.push("Objet " + i + " : la quantité");
       if (!dV("d1C" + i)) manque.push("Objet " + i + " : la couleur");
-      if (!dV("d1M" + i)) manque.push("Objet " + i + " : la matière (PLA, PETG…)");
+      if (!matiereObjet(i)) manque.push("Objet " + i + " : la matière (coche PLA ou PETG, ou écris une autre matière)");
       if (objets === 1) client = dV("d1O" + i);
       var dims = [["H", "d1H"], ["L", "d1L"], ["Lg", "d1Lg"], ["Ø", "d1D"]].filter(function (x) { return dV(x[1] + i); })
         .map(function (x) { return x[0] + " " + dV(x[1] + i); }).join(" × ");
-      l.push("Objet " + i + " : " + dV("d1O" + i) + (dV("d1Q" + i) ? " · quantité " + dV("d1Q" + i) : "") + (dV("d1C" + i) ? " · couleur " + dV("d1C" + i) : "") + (dV("d1M" + i) ? " · matière " + dV("d1M" + i) : "") + (dims ? " · " + dims + " cm" : ""));
+      l.push("Objet " + i + " : " + dV("d1O" + i) + (dV("d1Q" + i) ? " · quantité " + dV("d1Q" + i) : "") + (dV("d1C" + i) ? " · couleur " + dV("d1C" + i) : "") + (matiereObjet(i) ? " · matière " + matiereObjet(i) : "") + (dims ? " · " + dims + " cm" : ""));
     }
     if (!objets && !manque.length) manque.push("Objet 1 : décris au moins un objet");
     var ut = dCoches([["d1Int", "intérieur"], ["d1Ext", "extérieur"]]); if (ut.length) l.push("Utilisation : " + ut.join(", "));
