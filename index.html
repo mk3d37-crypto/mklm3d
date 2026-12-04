@@ -237,6 +237,19 @@ label.photo input{display:none}
 #fPrix .res .l1{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
 #fPrix .res .l1 b{font-size:18px}
 #fPrix .res .anc{color:var(--doux);font-size:13px;border-top:1px dashed var(--bord);margin-top:6px;padding-top:6px}
+.pxOnglets{display:flex;gap:8px;margin:10px 0 4px}.pxOnglets button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--accent);background:var(--panneau2);color:var(--texte);font:inherit;font-weight:700;font-size:15px}
+.pxOnglets button.actif{background:var(--accent);color:#160800}
+.lsTitre{margin:16px 0 0;font-size:13px;color:var(--accent);font-weight:700}
+.lsReprendre{margin-top:12px;background:none;border:1px solid var(--bord);border-radius:8px;color:var(--doux);font:inherit;font-size:13px;padding:8px 12px}
+.lsCarte{border:2px solid var(--c);border-radius:12px;padding:12px 14px;margin-top:14px;background:var(--panneau)}
+.lsCarte h4{margin:0;color:var(--c);font-size:15px}.lsCarte .sous{color:var(--doux);font-size:12px;margin-bottom:6px}
+.lsCarte .lg{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.lsCarte .lg span:last-child{text-align:right}
+.lsCarte .bloc{color:var(--doux);font-size:12px;font-weight:700;margin-top:8px}
+.lsCarte .gros{color:var(--c);font-weight:700}.lsCarte .gros b{font-size:22px}
+.lsCarte hr{border:0;border-top:1px solid var(--bord);margin:8px 0}
+.lsSim{margin-top:14px;font-weight:700;font-size:14px}
+.lsDevis{margin-top:14px;color:var(--doux);font-size:13px}
 </style>
 </head>
 <body>
@@ -325,12 +338,32 @@ label.photo input{display:none}
 <div id="cErreur" style="color:#ffb3c0;font-size:13px;margin-top:8px"></div>
 <button class="grosbouton ok" id="cOk" onclick="envoyerCouleur()">Envoyer la couleur au PC</button></div>
 <div id="fPrix" class="plein"><div class="tete"><b>🧮 Calcul du prix</b><button onclick="fermer('fPrix')">Fermer</button></div>
-<div class="aide" id="pxAide">Les mêmes formules et réglages que « Calcul du prix » du Carnet.</div>
+<div class="pxOnglets"><button id="pxOn3" class="actif" onclick="ongletPrix('3d')">Impression 3D</button><button id="pxOnL" onclick="ongletPrix('laser')">Gravure laser</button></div>
+<div id="pxTrois"><div class="aide" id="pxAide">Les mêmes formules et réglages que « Calcul du prix » du Carnet.</div>
 <div class="deux2"><div><label class="l" for="pxH">Durée d'impression (h)</label><input class="champ" id="pxH" inputmode="decimal" placeholder="ex. 2,5 ou 2h30" oninput="calculerPrix()"></div>
 <div><label class="l" for="pxG">Poids (g)</label><input class="champ" id="pxG" inputmode="decimal" placeholder="ex. 206" oninput="calculerPrix()"></div></div>
 <label class="l" for="pxM">Imprimante</label><select id="pxM" onchange="calculerPrix()"></select>
 <label class="l" for="pxF">Matière</label><select id="pxF" onchange="calculerPrix()"></select>
 <div id="pxRes"></div></div>
+<div id="pxLaser" style="display:none"><div class="aide" id="lsAide">Réglages de « Calcul du prix » &gt; Gravure laser du Carnet (modifiables ici, pour un devis sur place).</div>
+<div class="deux2"><div><label class="l" for="lsMat">Matière (case libre)</label><input class="champ" id="lsMat" type="text" placeholder="ex. plaque naissance" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsN">Nombre d'objets</label><input class="champ" id="lsN" inputmode="decimal" value="1" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsD">Temps de gravure par objet</label><input class="champ" id="lsD" inputmode="text" placeholder="ex. 2min24 ou 0,04h" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsLotP">Prix du lot de supports (€)</label><input class="champ" id="lsLotP" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsLotQ">Objets dans le lot</label><input class="champ" id="lsLotQ" inputmode="decimal" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsCompl">Achat complémentaire (€)</label><input class="champ" id="lsCompl" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="lsTitre">Réglages du prix (venant du PC, tu peux les changer ici)</div>
+<div class="deux2"><div><label class="l" for="lsMarge">Ma marge (%)</label><input class="champ" id="lsMarge" inputmode="decimal" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsMargeL">Marge de Lise (%)</label><input class="champ" id="lsMargeL" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsRem">Remise quantité (%)</label><input class="champ" id="lsRem" inputmode="decimal" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsSeuil">Remise dès (objets)</label><input class="champ" id="lsSeuil" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsUrM">URSSAF moi (%)</label><input class="champ" id="lsUrM" inputmode="decimal" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsUrL">URSSAF Lise (%)</label><input class="champ" id="lsUrL" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsElec">Électricité (€/h)</label><input class="champ" id="lsElec" inputmode="decimal" oninput="calculerLaser()"></div>
+<div><label class="l" for="lsMach">Machine (€/h)</label><input class="champ" id="lsMach" inputmode="decimal" oninput="calculerLaser()"></div></div>
+<div class="deux2"><div><label class="l" for="lsCasse">Casse supports (%)</label><input class="champ" id="lsCasse" inputmode="decimal" oninput="calculerLaser()"></div><div></div></div>
+<button class="lsReprendre" onclick="reprendreReglagesLaser()">Reprendre les réglages du PC</button>
+<div id="lsRes"></div></div></div>
 <input type="file" id="phFichier" accept="image/*" style="display:none" onchange="photoImpression(this)">
 <div id="fImp"><div class="tete"><b>▤ À imprimer</b><button onclick="fermerImp()">Fermer</button></div><div id="impListe"></div></div>
 <div id="fRepos"><div class="tete"><b>☾ Jour de repos</b><button onclick="fermerRepos()">Fermer</button></div>
@@ -352,7 +385,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 i";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 j";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1545,6 +1578,96 @@ function lireHeures(t) {
   if (m) return Number(m[1]) + (m[2] ? Number(m[2]) / 60 : 0);
   var v = Number(t); return isFinite(v) ? v : 0;
 }
+// ---------- 26.12 j : gravure laser (mêmes formules que « Calcul du prix » > Gravure laser du Carnet)
+function lireDureeLaser(t) {
+  t = String(t || "").trim().toLowerCase().replace(/\s/g, "").replace(",", ".");
+  if (!t) return 0;
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
+  var re = /(\d+(?:\.\d+)?)([a-z]*)/g, m, tot = 0, suiv = "h", recon = "";
+  while ((m = re.exec(t))) {
+    recon += m[0];
+    var u = m[2] || suiv; if (u === "mn" || u === "m") u = "min";
+    var f = {h: 1, min: 1 / 60, s: 1 / 3600}[u];
+    if (!f) return NaN;
+    tot += Number(m[1]) * f; suiv = {h: "min", min: "s", s: "s"}[u];
+  }
+  return recon === t ? tot : NaN;
+}
+function nombreFr(id) { return Number(String(document.getElementById(id).value).replace(/\s/g, "").replace(",", ".")); }
+function calcLaser(d) {
+  var g = function (k) { return Number(d[k]) || 0; }, r = {};
+  r.support = g("lot_qte") ? g("lot_prix") / g("lot_qte") * (1 + g("casse_pct") / 100) : 0;
+  r.electricite = g("elec_h") * g("duree_h");
+  r.total1 = r.support + r.electricite + g("complement");
+  r.marge_moi = r.total1 * g("marge_pct") / 100;
+  r.machine = g("machine_h") * g("duree_h");
+  r.avant_urssaf = r.total1 + r.marge_moi + r.machine;
+  var um = Math.min(g("urssaf_moi_pct"), 99) / 100, ul = Math.min(g("urssaf_lise_pct"), 99) / 100;
+  r.mon_prix = r.avant_urssaf / (1 - um);
+  r.marge_lise = r.mon_prix * g("marge_lise_pct") / 100;
+  var avL = r.mon_prix + r.marge_lise;
+  r.prix_client = avL / (1 - ul);
+  r.appliquee = g("nombre") >= g("remise_seuil");
+  var k = r.appliquee ? 1 - Math.min(g("remise_pct"), 100) / 100 : 1;
+  r.mon_prix_remise = r.mon_prix * k; r.prix_client_remise = r.prix_client * k;
+  r.cout = r.total1 + r.machine;
+  r.marge_moi_remise = r.mon_prix_remise * (1 - um) - r.cout;
+  r.marge_lise_remise = r.prix_client_remise * (1 - ul) - r.mon_prix_remise;
+  return r;
+}
+var LS_CHAMPS = {lsElec: "elec_h", lsMach: "machine_h", lsCasse: "casse_pct", lsMarge: "marge_pct", lsMargeL: "marge_lise_pct",
+                 lsUrM: "urssaf_moi_pct", lsUrL: "urssaf_lise_pct", lsRem: "remise_pct", lsSeuil: "remise_seuil",
+                 lsLotP: "lot_prix", lsLotQ: "lot_qte", lsCompl: "complement"};
+function txtNb(x) { var v = Math.round(x * 1e6) / 1e6; return String(v).replace(".", ","); }
+function reprendreReglagesLaser() {
+  var p = ETAT && ETAT.prix && ETAT.prix.laser; if (!p) return;
+  Object.keys(LS_CHAMPS).forEach(function (id) { if (p[LS_CHAMPS[id]] != null) document.getElementById(id).value = txtNb(p[LS_CHAMPS[id]]); });
+  if (!document.getElementById("lsD").value && p.duree_texte) document.getElementById("lsD").value = p.duree_texte;
+  calculerLaser();
+}
+function ongletPrix(q) {
+  var l = q === "laser";
+  document.getElementById("pxTrois").style.display = l ? "none" : "";
+  document.getElementById("pxLaser").style.display = l ? "" : "none";
+  document.getElementById("pxOn3").className = l ? "" : "actif"; document.getElementById("pxOnL").className = l ? "actif" : "";
+  if (l) {
+    var p = ETAT && ETAT.prix && ETAT.prix.laser, a = document.getElementById("lsAide");
+    if (!p) a.textContent = "Mets à jour le Carnet sur le PC : il doit d'abord envoyer ses réglages de gravure laser.";
+    else {
+      a.innerHTML = "Réglages de « Calcul du prix » &gt; Gravure laser du Carnet (modifiables ici, pour un devis sur place).";
+      var vide = Object.keys(LS_CHAMPS).every(function (id) { return !document.getElementById(id).value; });
+      if (vide) reprendreReglagesLaser();
+    }
+    calculerLaser();
+  } else calculerPrix();
+}
+function carteLaser(titre, sous, coul, norm, rem, mn, mr, n, app, seuil) {
+  var e = function (x) { return euro(Math.round(x * 100) / 100); };
+  var h = '<div class="lsCarte" style="--c:' + coul + '"><h4>' + titre + '</h4><div class="sous">' + sous + '</div>' +
+    '<div class="bloc">NORMAL' + (app ? '' : ' (retenu)') + '</div>' +
+    '<div class="lg"><span>Prix par objet</span><span>' + e(norm) + '</span></div>' +
+    '<div class="lg"><span>Total commande</span><span>' + e(norm * n) + '</span></div>' +
+    '<div class="lg"><span>Marge par objet / totale</span><span>' + e(mn) + ' / ' + e(mn * n) + '</span></div><hr>';
+  if (app) h += '<div class="bloc" style="color:' + coul + '">REMISÉ (retenu)</div><div class="lg gros"><span>Prix par objet</span><span><b>' + e(rem) + '</b></span></div>' +
+    '<div class="lg gros"><span>Total · marge par objet</span><span>' + e(rem * n) + ' · ' + e(mr) + '</span></div>';
+  else h += '<div class="bloc">Pas de remise (elle commence à ' + seuil + ' objets)</div>';
+  return h + '</div>';
+}
+function calculerLaser() {
+  var z = document.getElementById("lsRes"), p = ETAT && ETAT.prix && ETAT.prix.laser;
+  if (!p) { z.innerHTML = ""; return; }
+  var d = {duree_h: lireDureeLaser(document.getElementById("lsD").value), nombre: Math.max(nombreFr("lsN") || 1, 1)};
+  Object.keys(LS_CHAMPS).forEach(function (id) { d[LS_CHAMPS[id]] = nombreFr(id); });
+  if (!d.duree_h || isNaN(d.duree_h)) { z.innerHTML = '<div class="aide" style="margin-top:12px">Écris le temps de gravure par objet (ex. 2min24 ou 0,04h) : les prix s\'affichent tout de suite.</div>'; return; }
+  var bad = Object.keys(d).some(function (k) { return isNaN(d[k]); });
+  if (bad) { z.innerHTML = '<div class="aide" style="margin-top:12px;color:#ffb3c0">Une case est vide ou illisible : écris des nombres.</div>'; return; }
+  var r = calcLaser(d), n = d.nombre, e = function (x) { return euro(Math.round(x * 100) / 100); };
+  z.innerHTML = '<div class="lsSim">' + n + ' objet' + (n > 1 ? 's' : '') + ' : ' + (r.appliquee ? 'remise de ' + txtNb(d.remise_pct) + ' % appliquée' : 'pas de remise (dès ' + d.remise_seuil + ' objets)') + '</div>' +
+    carteLaser('MON PRIX (ce que je facture à Lise)', 'par objet, URSSAF comprise', '#7CC4FF', r.mon_prix, r.mon_prix_remise, r.marge_moi, r.marge_moi_remise, n, r.appliquee, d.remise_seuil) +
+    carteLaser('PRIX DE LISE (ce que Lise facture au client)', 'par objet, URSSAF de Lise comprise', '#A78BFA', r.prix_client, r.prix_client_remise, r.marge_lise, r.marge_lise_remise, n, r.appliquee, d.remise_seuil) +
+    '<div class="lsDevis">Prix à proposer au client : ' + e(r.prix_client_remise) + ' l\'objet, ' + e(r.prix_client_remise * n) + ' au total.</div>';
+}
+
 function ouvrirPrix() {
   if (!CONFIG || LECTURE) return;
   var p = ETAT && ETAT.prix, aide = document.getElementById("pxAide");
@@ -1561,6 +1684,7 @@ function ouvrirPrix() {
   ouvrir("fPrix"); calculerPrix();
 }
 function calculerPrix() {
+  if (document.getElementById("pxLaser").style.display !== "none") { calculerLaser(); return; }
   var p = ETAT && ETAT.prix, z = document.getElementById("pxRes");
   if (!p) { z.innerHTML = ""; return; }
   var h = lireHeures(document.getElementById("pxH").value), g = Number(String(document.getElementById("pxG").value).replace(",", ".")) || 0;
