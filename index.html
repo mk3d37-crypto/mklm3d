@@ -385,7 +385,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 j";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 k";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -765,6 +765,15 @@ function choisirFormat(f) {
   imprimerEtiquettes(APERCU.ids);
 }
 // Petite imprimante thermique : une image par bobine, 5 cm x 2 cm (QR à gauche, texte à droite).
+function teinteOk(t) { return /^#[0-9a-f]{6}$/i.test(t || "") ? t : ""; }
+// petit carré de la couleur de la bobine (comme sur les étiquettes du PC)
+function carreTeinte(ctx, x, y, s, teinte, ep) {
+  var r = s * 0.2;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + s - r, y); ctx.quadraticCurveTo(x + s, y, x + s, y + r);
+  ctx.lineTo(x + s, y + s - r); ctx.quadraticCurveTo(x + s, y + s, x + s - r, y + s); ctx.lineTo(x + r, y + s);
+  ctx.quadraticCurveTo(x, y + s, x, y + s - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  ctx.fillStyle = teinte; ctx.fill(); ctx.lineWidth = ep; ctx.strokeStyle = "#333"; ctx.stroke(); ctx.restore();
+}
 function etiquettesPetites(bs) {
   var W = 1000, H = 400, mm = W / 50;           // 20 points par mm : bien net une fois réduit par l'imprimante
   return bs.map(function (b) {
@@ -777,6 +786,8 @@ function etiquettesPetites(bs) {
     ctx.fillStyle = "#000";
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(qx + (c + 2) * mod, qy + (r + 2) * mod, mod, mod);
     var tx = qx + cote + 1.5 * mm, largeur = W - tx - 1 * mm;
+    var teinte = teinteOk(b.teinte), carre = 5.5 * mm, decal = teinte ? carre + 1.5 * mm : 0;
+    tx += decal; largeur -= decal;
     ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#000";
     var nom = [b.matiere, b.couleur].filter(Boolean).join(" ") || b.nom || "Bobine";
     var marqueH = b.marque ? 4.4 * mm : 0, numH = 4.2 * mm, dispo = H - 3.5 * mm - marqueH - numH;
@@ -794,6 +805,7 @@ function etiquettesPetites(bs) {
       taille -= 0.2 * mm;
     }
     var y = 1.6 * mm;
+    if (teinte) carreTeinte(ctx, tx - decal, y + (taille * 1.1 - carre) / 2 + 0.3 * mm, carre, teinte, 0.5 * mm);
     lignes.slice(0, 2).forEach(function (t) { ctx.fillText(t, tx, y); y += taille * 1.1; });
     if (b.marque) { ctx.font = (3.5 * mm) + "px Arial, sans-serif"; ctx.fillText(b.marque, tx, y + 0.5 * mm); }
     ctx.font = "bold " + (3.5 * mm) + "px Arial, sans-serif";
@@ -801,29 +813,35 @@ function etiquettesPetites(bs) {
     return cv;
   });
 }
-function pagesEtiquettes(bs) {
-  var mm = 10, W = 210 * mm, H = 297 * mm, lw = 48 * mm, lh = 62 * mm, cols = 4, rows = 4;
-  var x0 = (W - cols * lw) / 2, y0 = 12 * mm, parPage = cols * rows, pages = [];
+function pagesEtiquettes(bs) {      // même page que celle du Carnet sur le PC : 5 x 5 étiquettes de 37 x 52 mm
+  var mm = 10, W = 210 * mm, H = 297 * mm, lw = 37 * mm, lh = 52 * mm, ec = 2 * mm, cols = 5, rows = 5;
+  var x0 = (W - (cols * lw + (cols - 1) * ec)) / 2, y0 = 10 * mm, parPage = cols * rows, pages = [];
   for (var p = 0; p * parPage < bs.length; p++) {
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
     bs.slice(p * parPage, (p + 1) * parPage).forEach(function (b, k) {
-      var x = x0 + (k % cols) * lw, y = y0 + Math.floor(k / cols) * lh;
-      ctx.setLineDash([12, 10]); ctx.strokeStyle = "#999"; ctx.lineWidth = 3; ctx.strokeRect(x + 6, y + 6, lw - 12, lh - 12);
+      var x = x0 + (k % cols) * (lw + ec), y = y0 + Math.floor(k / cols) * (lh + ec);
+      ctx.setLineDash([12, 10]); ctx.strokeStyle = "#999"; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, lw - 3, lh - 3);
       ctx.setLineDash([]);
       var q = qrcode(0, "M"); q.addData(texteQR(b.id)); q.make();
-      var n = q.getModuleCount(), taille = 36 * mm, mod = Math.floor(taille / (n + 8)), cote = mod * (n + 8);
-      var qx = x + (lw - cote) / 2, qy = y + 3 * mm;
+      var n = q.getModuleCount(), mod = Math.floor(30 * mm / (n + 8)), cote = mod * (n + 8);
+      var qx = x + (lw - cote) / 2, qy = y + 2 * mm;
       ctx.fillStyle = "#fff"; ctx.fillRect(qx, qy, cote, cote); ctx.fillStyle = "#000";
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(qx + (c + 4) * mod, qy + (r + 4) * mod, mod, mod);
-      ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.font = "bold " + (4 * mm) + "px Arial, sans-serif";
-      var mots = (b.nom || "Bobine").split(" "), lignes = [], l = "";
-      mots.forEach(function (m) { var t = l ? l + " " + m : m; if (ctx.measureText(t).width > lw - 8 * mm && l) { lignes.push(l); l = m; } else l = t; });
-      lignes.push(l);
-      lignes.slice(0, 2).forEach(function (t, i) { ctx.fillText(t, x + lw / 2, qy + cote + 5 * mm + i * 4.6 * mm); });
-      ctx.font = (3.2 * mm) + "px Arial, sans-serif"; ctx.fillStyle = "#555";
-      ctx.fillText("Bobine n° " + b.id, x + lw / 2, qy + cote + 5 * mm + Math.min(2, lignes.length) * 4.6 * mm + 0.6 * mm);
+      var teinte = teinteOk(b.teinte), carre = 5 * mm, ecart = 1.5 * mm, police = 3.35 * mm, interl = police * 1.15;
+      ctx.font = "bold " + police + "px Arial, sans-serif";
+      var dispo = lw - 4 * mm - (teinte ? carre + ecart : 0), mots = (b.nom || "Bobine").split(" "), lignes = [], l = "";
+      mots.forEach(function (m) { var t = l ? l + " " + m : m; if (ctx.measureText(t).width > dispo && l) { lignes.push(l); l = m; } else l = t; });
+      lignes.push(l); lignes = lignes.slice(0, 3);
+      var larg = Math.max.apply(null, lignes.map(function (t) { return ctx.measureText(t).width; }));
+      var bloc = (teinte ? carre + ecart : 0) + larg, bx = x + (lw - bloc) / 2, ty = qy + cote + 1.5 * mm;
+      var haut = Math.max(carre, lignes.length * interl);
+      if (teinte) carreTeinte(ctx, bx, ty + (haut - carre) / 2, carre, teinte, 2.6);
+      ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#000";
+      lignes.forEach(function (t, i) { ctx.fillText(t, bx + (teinte ? carre + ecart : 0), ty + (haut - lignes.length * interl) / 2 + i * interl); });
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.font = (2.8 * mm) + "px Arial, sans-serif"; ctx.fillStyle = "#555";
+      ctx.fillText("Bobine n° " + b.id, x + lw / 2, y + lh - ec - 0.6 * mm);
     });
     pages.push(cv);
   }
