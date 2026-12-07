@@ -31,6 +31,12 @@ button:disabled{opacity:.7}
 h2{font-size:11px;letter-spacing:.18em;color:var(--doux);text-transform:uppercase;margin:22px 0 8px}
 .seulement-lecture{display:none}
 body.lecture .seulement-lecture{display:block}
+#fDem label.urgent{display:block;position:relative;margin:14px 0;padding:14px 16px;border:6px solid #e61e32;border-radius:14px;background:#2a0a10;color:#fff;text-align:center;cursor:pointer}
+#fDem label.urgent input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+#fDem label.urgent span{display:block;font-weight:800;font-size:19px;letter-spacing:.04em}
+#fDem label.urgent small{display:block;margin-top:4px;font-size:12px;color:#ffc9cf}
+#fDem label.urgent.actif{background:#e61e32;box-shadow:0 0 0 3px #ffd0d5 inset}
+#fDem label.urgent.actif small{color:#fff}
 #fDem .bloc{border:1px solid var(--bord);border-radius:10px;padding:8px 12px 12px;margin:14px 0;background:var(--panneau)}
 #fDem .bloc h3{margin:6px 0 2px;text-align:center;font-size:15px;letter-spacing:.04em}
 #fDem .cases{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
@@ -385,7 +391,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 k";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 m";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1135,6 +1141,10 @@ function retirerRepos(iso) {
 var DEM = {rid: {}, envoi: false, envoye: {}};
 function dChamp(id, nom, type) { return '<label class="l" for="' + id + '">' + nom + '</label><input class="champ" id="' + id + '" type="' + (type || "text") + '" autocomplete="off">'; }
 function dCase(id, nom) { return '<label><input type="checkbox" id="' + id + '">' + nom + '</label>'; }
+function dUrgent(n) {      // 26.12 l : commande urgente (cadre rouge épais), passe en priorité dans le Carnet
+  return '<label class="urgent" id="dUrg' + n + '"><input type="checkbox" id="d' + n + 'Urg" onchange="majUrgent(' + n + ')"><span>⚠ COMMANDE URGENTE</span><small>à passer en priorité : le Carnet décale le reste du planning</small></label>';
+}
+function majUrgent(n) { document.getElementById("dUrg" + n).className = "urgent" + (dC("d" + n + "Urg") ? " actif" : ""); }
 function dEnsemble(n) {
   return '<div class="bloc" id="dEns' + n + '"><label><input type="checkbox" id="d' + n + 'Ens" onchange="majEns(' + n + ')">Cette demande va avec une autre demande (commande + boules de Noël)</label>' +
     '<div id="d' + n + 'EnsBloc" style="display:none">' + dChamp("d" + n + "EnsNom", "Nom de l\'ensemble (obligatoire)") +
@@ -1171,7 +1181,8 @@ function annulerEnsemble() {
   });
 }
 function construireDemande() {
-  var a = dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
+  var a = dUrgent(1) + dEnsemble(1) + '<div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
+    '<div class="cases">' + dCase("d1PieceTest", "Pièce test") + '</div><div class="aide" style="margin:-4px 0 8px">Coche si c\'est un essai : il ne sera pas facturé.</div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>';
   for (var i = 1; i <= 4; i++) {
     a += '<div class="obj"><label class="l" for="d1S' + i + '">Objet ' + i + ' : choisir dans mes produits</label><select class="prodSel" id="d1S' + i + '" onchange="choisirProduit(' + i + ')"></select>' +
@@ -1192,7 +1203,7 @@ function construireDemande() {
     '<div id="demMsg1" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn1" onclick="envoyerDemande(1)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF1").innerHTML = a;
-  var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' + dEnsemble(2) +
+  var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' + dUrgent(2) + dEnsemble(2) +
     '<div class="bloc"><h3>Description de l\'objet</h3>' +
     '<div class="cases">' + dCase("d2T1", "1 Boule de Noël Tournante = 4 €") + '</div><div class="cases">' + dCase("d2T5", "5 Boules de Noël Tournante = 15 €") + '</div>' +
     '<div class="cases">' + dCase("d2S1", "1 Boule de Noël Statique = 2,5 €") + '</div><div class="cases">' + dCase("d2S5", "5 Boules de Noël Statique = 10 €") + '</div>' +
@@ -1302,10 +1313,13 @@ function composerDemande(n) {
   if (!erreur && eo && eo.env.indexOf(n) < 0 && !coche)
     erreur = "Tu as indiqué que ça va avec « " + eo.nom + " » : coche la case « Cette demande va avec une autre demande » (ou touche « Ce n'est finalement pas lié »).";
   var ensemble = coche ? nomEns : "";
+  var urgent = dC("d" + n + "Urg");
+  if (n === 1 && dC("d1PieceTest")) l.unshift("PIECE TEST : OUI");
+  if (urgent) l.unshift("URGENT : OUI");
   if (ensemble) l.unshift("ENSEMBLE : " + ensemble);
   var texte = l.join("\n");
   if (!erreur && texte.length > 2400) erreur = "Le texte est trop long : raccourcis un peu les descriptions.";
-  return {erreur: erreur, client: client, genre: genre, texte: texte, ensemble: ensemble};
+  return {erreur: erreur, client: client, genre: genre, texte: texte, ensemble: ensemble, urgent: urgent};
 }
 function nouvelIdDemande() {
   var c = "abcdefghijklmnopqrstuvwxyz0123456789", r = "", i, t = new Uint8Array(20);
@@ -1449,7 +1463,7 @@ function snapshotForme(n) {
   var o = {}, z = document.getElementById("demF" + n);
   if (!z) return o;
   Array.prototype.forEach.call(z.querySelectorAll("input,select"), function (e) {
-    if (!e.id || e.type === "file" || /Ens/.test(e.id) || /^d1S\d$/.test(e.id)) return;
+    if (!e.id || e.type === "file" || /Ens|Urg|PieceTest/.test(e.id) || /^d1S\d$/.test(e.id)) return;
     o[e.id] = e.type === "checkbox" ? e.checked : e.value;
   });
   return o;
