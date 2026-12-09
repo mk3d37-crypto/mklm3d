@@ -391,7 +391,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 n";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 o";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -467,7 +467,7 @@ function dessiner(nouveau) {
       }
     }
     if (m.prochaine) s += '<div class="prochaine">Ensuite : ' + esc(m.prochaine) + '</div>';
-    if (m.camera) s += '<button class="cam" onclick="ouvrirCamera(\'' + esc(m.court) + '\')">Voir la caméra</button>';
+    if (m.camera) s += '<button class="cam" onclick="ouvrirCamera(' + esc(JSON.stringify(String(m.court || ""))) + ')">Voir la caméra</button>';
     return s + "</div>";
   }).join("") + '</div>';
   var rAuj = reposDu(e.aujourdhui);
@@ -1262,7 +1262,7 @@ function choisirDemande(n) {
   appliquerEns();
   document.getElementById("fDem").scrollTop = 0;
 }
-function majTotalBoules() { var t = 0; for (var j = 1; j <= 5; j++) { t += Math.max(0, parseInt(dV("d2Q" + j), 10) || 0); } document.getElementById("d2TotalN").textContent = t; }
+function majTotalBoules() { var t = 0; for (var j = 1; j <= 5; j++) { t += Math.max(0, Math.min(99, parseInt(dV("d2Q" + j), 10) || 0)); } document.getElementById("d2TotalN").textContent = t; }
 function dV(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
 function dC(id) { var e = document.getElementById(id); return !!(e && e.checked); }
 function dCoches(liste) { return liste.filter(function (x) { return dC(x[0]); }).map(function (x) { return x[1]; }); }
@@ -1352,29 +1352,34 @@ function envoyerDemande(n) {
   DEM.envoi = true; b.disabled = true; b.textContent = "Envoi…";
   function fini() { DEM.envoi = false; b.disabled = false; b.textContent = "Envoyer la demande"; }
   var rid = DEM.rid[n], snap = snapshotForme(n), fic = fichierPret(n);
-  if (fic && fic.fichiers.length && !DEM.envoye[rid]) {
-    var restants = fic.fichiers.slice(), partis = 0;
+  // fichiers déjà partis pour cette demande : un nouvel essai ne renvoie que ceux qui manquent
+  var up = DEM.envoye[rid] || (DEM.envoye[rid] = {});
+  var aEnvoyer = fic ? fic.fichiers.filter(function (f) { return !up[f.name]; }) : [];
+  if (aEnvoyer.length) {
+    var restants = aEnvoyer.slice(), rang = 0;
     (function suivant() {
       var f = restants.shift();
-      if (!f) { if (partis) DEM.envoye[rid] = true; if (partis < fic.fichiers.length && !fic.echec) fic.echec = "tous les fichiers ne sont pas partis (réseau ?)"; fic.partis = partis; envoyerSuite(); return; }
-      b.textContent = "Envoi du fichier " + (partis + 1) + "/" + fic.fichiers.length + "…";
+      if (!f) { envoyerSuite(); return; }
+      rang++;
+      b.textContent = "Envoi du fichier " + rang + "/" + aEnvoyer.length + "…";
       lireBase64(f, function (data) {
-        if (!data) { fic.echec = "« " + f.name + " » n'a pas pu être lu"; suivant(); return; }
+        if (!data) { fic.echec = (fic.echec ? fic.echec + " ; " : "") + "« " + f.name + " » n'a pas pu être lu"; suivant(); return; }
         postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: f.name, data: data}, function (ok) {
-          if (ok) partis++; else fic.echec = "« " + f.name + " » n'est pas parti (réseau ?)";
+          if (ok) up[f.name] = true; else fic.echec = (fic.echec ? fic.echec + " ; " : "") + "« " + f.name + " » n'est pas parti (réseau ?)";
           suivant();
         });
       });
     })();
   } else envoyerSuite();
   function envoyerSuite() {
+    var joints = fic ? fic.fichiers.filter(function (f) { return up[f.name]; }) : [];
     b.textContent = "Envoi…";
     envoyerAction("&action=demande&rid=" + rid + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
-                "&texte=" + encodeURIComponent(d.texte + (fic && fic.echec ? "\nFICHIER A RECUPERER SUR DRIVE : " + fic.echec : "")) + (fic && fic.fichiers.length && (DEM.envoye[rid] || fic.partis) ? "&fichier=1" : ""),
+                "&texte=" + encodeURIComponent(d.texte + (fic && fic.echec ? "\nFICHIER A RECUPERER SUR DRIVE : " + fic.echec : "")) + (joints.length ? "&fichier=1" : ""),
     function (rep) {
       fini(); DEM.rid[n] = null;
-      var fichierOk = !!(fic && fic.fichiers.length && (fic.partis || DEM.envoye[rid]) && rep && rep.fichier);
-      mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? fic.fichiers.slice(0, fic.partis || fic.fichiers.length).map(function (x) { return x.name; }).join(", ") : ""});
+      var fichierOk = !!(joints.length && rep && rep.fichier);
+      mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? joints.map(function (x) { return x.name; }).join(", ") : ""});
       var e0 = lireEns(), suite = "";
       if (d.ensemble) {
         if (e0 && e0.env.indexOf(n) < 0) { ecrireEns(null); suite = " Les deux demandes sont liées sous « " + d.ensemble + " »."; }
@@ -1477,7 +1482,7 @@ function mdAjouter(x) {
 function snapshotForme(n) {
   var o = {}, z = document.getElementById("demF" + n);
   if (!z) return o;
-  Array.prototype.forEach.call(z.querySelectorAll("input,select"), function (e) {
+  Array.prototype.forEach.call(z.querySelectorAll("input,select,textarea"), function (e) {
     if (!e.id || e.type === "file" || /Ens|Urg|PieceTest/.test(e.id) || /^d1S\d$/.test(e.id)) return;
     o[e.id] = e.type === "checkbox" ? e.checked : e.value;
   });
@@ -1533,7 +1538,7 @@ function majSuivi() {
 function majBoutonSuivi() {
   var b = document.getElementById("bSuivi"); if (!b) return;
   var etats = (ETAT && ETAT.demandes) || {}, n = 0;
-  Object.keys(etats).forEach(function (k) { var s = etats[k].s; if (s !== "livree" && s !== "refuse") n++; });
+  Object.keys(etats).forEach(function (k) { var s = (etats[k] || {}).s; if (s && s !== "livree" && s !== "refuse") n++; });
   b.textContent = "📋 Suivre mes commandes" + (n ? " · " + n + " en cours" : "");
 }
 document.addEventListener("wheel", function (ev) {
@@ -1832,7 +1837,7 @@ function recuperee(id) {
 // Caméra : l'image passe par le Carnet (PC allumé à la maison) puis par ton script Google.
 var CAM = {ouvert: false, minuterie: null, debut: 0};
 function ouvrirCamera(nom) {
-  CAM.ouvert = true; CAM.debut = Date.now();
+  CAM.ouvert = true; CAM.debut = Date.now(); CAM.gen = (CAM.gen || 0) + 1; clearTimeout(CAM.minuterie);
   document.getElementById("camTitre").textContent = "Caméra " + nom;
   document.getElementById("camImg").style.display = "none";
   document.getElementById("camAttente").style.display = "";
@@ -1842,16 +1847,16 @@ function ouvrirCamera(nom) {
   imageCamera();
 }
 function fermerCamera() {
-  CAM.ouvert = false; clearTimeout(CAM.minuterie);
+  CAM.ouvert = false; CAM.gen = (CAM.gen || 0) + 1; clearTimeout(CAM.minuterie);
   document.getElementById("camera").className = "";
 }
 function imageCamera() {
   if (!CAM.ouvert || !CONFIG) return;
-  var fini = false, depart = Date.now();
+  var fini = false, depart = Date.now(), gen = CAM.gen;     // gen : une seule boucle à la fois (fermer/rouvrir la coupe l'ancienne)
   // une demande qui ne répond jamais (réseau du téléphone, Google lent) ne doit pas bloquer la caméra : 8 s au plus
   var garde = setTimeout(function () { ko(true); }, 8000);
   // aussi vite que possible : la demande suivante part dès que la précédente a répondu (Google répond en 0,3 à 1 s)
-  function suite() { if (CAM.ouvert) CAM.minuterie = setTimeout(imageCamera, Math.max(50, 300 - (Date.now() - depart))); }
+  function suite() { if (CAM.ouvert && gen === CAM.gen) CAM.minuterie = setTimeout(imageCamera, Math.max(50, 300 - (Date.now() - depart))); }
   function recu(d) {
     if (fini) return; fini = true; clearTimeout(garde);
     var info = document.getElementById("camInfo"), img = document.getElementById("camImg");
