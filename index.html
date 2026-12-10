@@ -242,7 +242,6 @@ label.photo input{display:none}
 #fPrix .res{background:var(--panneau);border:1px solid var(--bord);border-radius:12px;padding:12px 14px;margin-top:12px}
 #fPrix .res .l1{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
 #fPrix .res .l1 b{font-size:18px}
-#fPrix .res .anc{color:var(--doux);font-size:13px;border-top:1px dashed var(--bord);margin-top:6px;padding-top:6px}
 .pxOnglets{display:flex;gap:8px;margin:10px 0 4px}.pxOnglets button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--accent);background:var(--panneau2);color:var(--texte);font:inherit;font-weight:700;font-size:15px}
 .pxOnglets button.actif{background:var(--accent);color:#160800}
 .lsTitre{margin:16px 0 0;font-size:13px;color:var(--accent);font-weight:700}
@@ -391,7 +390,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 o";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 p";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1597,9 +1596,8 @@ function photoImpression(inp) {
 }
 
 // ---------- 26.12 a : calculette de prix (mêmes formules que « Calcul du prix » du Carnet)
-function calcPrix(d, ancien) {
+function calcPrix(d) {
   var g = function (k) { return Number(d[k]) || 0; };
-  if (ancien) d = Object.assign({}, d, {elec_h: 0.27, perte_pct: 0, quincaillerie: 0, assemblage: 0});
   var r = {};
   r.electricite = g("elec_h") * g("heures");
   var prixG = g("bobine_poids") ? g("bobine_prix") / g("bobine_poids") : 0;
@@ -1611,18 +1609,13 @@ function calcPrix(d, ancien) {
   r.sous_total = r.net + r.machine;
   r.revient = r.sous_total + r.sous_total * g("marge_pct") / 100;
   var div = 1 - Math.min(g("urssaf_pct"), 99) / 100;
-  r.urssaf = ancien ? r.revient * g("urssaf_pct") / 100 : r.revient / div - r.revient;
+  r.urssaf = r.revient / div - r.revient;
   r.majoration = (r.revient + r.urssaf) * g("majoration_pct") / 100;
   r.mon_prix = r.revient + r.urssaf + r.majoration;
   r.client_ht = r.mon_prix + r.mon_prix * g("marge_client_pct") / 100;
-  r.urssaf_client = ancien ? r.client_ht * g("urssaf_pct") / 100 : r.client_ht / div - r.client_ht;
+  r.urssaf_client = r.client_ht / div - r.client_ht;
   r.prix_client = r.client_ht + r.urssaf_client;
   return r;
-}
-function arrondirPrix(x, mode, modes) {
-  if (mode === modes[1]) return Math.floor(x + 0.5 + 1e-9);
-  if (mode === modes[2]) return Math.round(x * 100) / 100;
-  return Math.round(Math.floor(x * 2 + 0.5 + 1e-9) / 2 * 100) / 100;
 }
 function lireHeures(t) {
   t = String(t || "").trim().toLowerCase().replace(",", ".");
@@ -1744,11 +1737,9 @@ function calculerPrix() {
   var mach = p.machines[Number(document.getElementById("pxM").value) || 0] || {h: 0.11};
   var nomF = document.getElementById("pxF").value, kg = nomF && p.matieres[nomF] != null ? p.matieres[nomF] : p.autre_kg;
   var d = Object.assign({}, p.d, {heures: h, grammes: g, bobine_prix: kg, bobine_poids: 1000, machine_h: mach.h});
-  var r = calcPrix(d, false), a = calcPrix(d, true), eur = function (x) { return euro(x); };
+  var r = calcPrix(d), eur = function (x) { return euro(x); };
   z.innerHTML = '<div class="res"><div class="l1"><span>Mon prix</span><b>' + eur(Math.round(r.mon_prix * 100) / 100) + '</b></div>' +
-    '<div class="l1"><span>Prix conseillé au client</span><b>' + eur(Math.round(r.prix_client * 100) / 100) + '</b></div>' +
-    '<div class="anc">Ancien calcul (arrondi : ' + esc(p.arrondi) + ')<div class="l1"><span>Mon prix</span><span>' + eur(arrondirPrix(a.mon_prix, p.arrondi, p.arrondis)) +
-    '</span></div><div class="l1"><span>Prix conseillé au client</span><span>' + eur(arrondirPrix(a.prix_client, p.arrondi, p.arrondis)) + '</span></div></div></div>';
+    '<div class="l1"><span>Prix conseillé au client</span><b>' + eur(Math.round(r.prix_client * 100) / 100) + '</b></div></div>';
 }
 
 // Envoie une action au script Google (le Carnet du PC la prend dans la minute).
