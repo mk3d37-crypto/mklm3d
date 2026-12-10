@@ -390,7 +390,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 p";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 q";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1608,12 +1608,11 @@ function calcPrix(d) {
   r.machine = g("machine_h") * g("heures");
   r.sous_total = r.net + r.machine;
   r.revient = r.sous_total + r.sous_total * g("marge_pct") / 100;
-  var div = 1 - Math.min(g("urssaf_pct"), 99) / 100;
-  r.urssaf = r.revient / div - r.revient;
+  r.urssaf = r.revient * g("urssaf_pct") / 100;
   r.majoration = (r.revient + r.urssaf) * g("majoration_pct") / 100;
   r.mon_prix = r.revient + r.urssaf + r.majoration;
   r.client_ht = r.mon_prix + r.mon_prix * g("marge_client_pct") / 100;
-  r.urssaf_client = r.client_ht / div - r.client_ht;
+  r.urssaf_client = r.client_ht * g("urssaf_pct") / 100;
   r.prix_client = r.client_ht + r.urssaf_client;
   return r;
 }
