@@ -390,7 +390,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 q";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 fp";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1017,13 +1017,24 @@ function ouvrirCoul(retour) {
   sel.innerHTML = '<option value="">— choisis la bobine —</option>' + bs.map(function (b) {
     return '<option value="' + b.id + '">' + esc(b.nom) + ' (' + b.restant + ' g)</option>'; }).join("");
   document.getElementById("cErreur").textContent = "";
+  reinitialiserCouleur();
   ouvrir("fCoul");
+}
+// Une nouvelle ouverture ou une nouvelle photo : la couleur précédente ne doit ni rester affichée ni partir vers le PC.
+function reinitialiserCouleur() {
+  COUL.img = null; COUL.teinte = null; COUL.point = null;
+  document.getElementById("cPhoto").style.display = "none";
+  document.getElementById("cPast").style.background = "";
+  document.getElementById("cCode").textContent = "—";
+  document.getElementById("cAide").textContent = "Touche le fil sur la photo.";
 }
 function photoChoisie(input) {
   var f = input.files && input.files[0];
   if (!f) return;
   var img = new Image(), url = URL.createObjectURL(f);
-  img.onload = function () { COUL.img = img; COUL.point = null; dessinerPhoto(); };
+  reinitialiserCouleur();
+  img.onload = function () { URL.revokeObjectURL(url); COUL.img = img; dessinerPhoto(); };
+  img.onerror = function () { URL.revokeObjectURL(url); document.getElementById("cErreur").textContent = "Cette photo n'a pas pu être lue."; };
   img.src = url;
 }
 function dessinerPhoto() {
@@ -1232,7 +1243,7 @@ function construireDemande() {
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF2").innerHTML = b;
   appliquerEns(); remplirProduits();
-  ["d1QNormale", "d1QSup", "d1QExtreme"].forEach(function (id, k, tous) {       // une seule qualité à la fois
+  ["d1QNormale", "d1QSup", "d1QExtreme"].forEach(function (id, _k, tous) {       // une seule qualité à la fois
     document.getElementById(id).onchange = function () { if (this.checked) tous.forEach(function (autre) { if (autre !== id) document.getElementById(autre).checked = false; }); };
   });
   ["d1Devis", "d1Commande"].forEach(function (id) {       // une seule des deux cases : Devis ou Commande
