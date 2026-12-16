@@ -42,6 +42,11 @@ body.lecture .seulement-lecture{display:block}
 #fDem .cases{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
 #fDem .cases label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--texte)}
 #fDem .cases input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+#fDem .liens{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+#fDem .lienBtn{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--bord);border-radius:12px;background:var(--panneau);color:var(--texte);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+#fDem .lienBtn::before{content:"";flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid var(--doux);border-radius:6px}
+#fDem .lienBtn.actif{border-color:var(--accent);background:rgba(255,138,31,.1)}
+#fDem .lienBtn.actif::before{content:"\2713";display:flex;align-items:center;justify-content:center;background:var(--accent);border-color:var(--accent);color:#1a0d00;font-size:14px;font-weight:700}
 #fDem .dim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #fDem .dim input{min-width:0}
 #fDem .boule{border:1px solid var(--accent);border-radius:10px;padding:8px 12px 12px;margin:12px 0;background:var(--panneau2)}
@@ -390,7 +395,7 @@ label.photo input{display:none}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.12 fq";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.12 fr";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1166,15 +1171,23 @@ function retirerRepos(iso) {
 var DEM = {rid: {}, envoi: false, envoye: {}};
 function dChamp(id, nom, type) { return '<label class="l" for="' + id + '">' + nom + '</label><input class="champ" id="' + id + '" type="' + (type || "text") + '" autocomplete="off">'; }
 function dCase(id, nom) { return '<label><input type="checkbox" id="' + id + '">' + nom + '</label>'; }
+function dRadio(nom, id, valeur, texte) { return '<label><input type="radio" name="' + nom + '" id="' + id + '" value="' + valeur + '" onchange="majLibelleLienB()">' + texte + '</label>'; }
 function dUrgent(n) {      // 26.12 l : commande urgente (cadre rouge épais), passe en priorité dans le Carnet
   return '<label class="urgent" id="dUrg' + n + '"><input type="checkbox" id="d' + n + 'Urg" onchange="majUrgent(' + n + ')"><span>⚠ COMMANDE URGENTE</span><small>à passer en priorité : le Carnet décale le reste du planning</small></label>';
 }
 function majUrgent(n) { document.getElementById("dUrg" + n).className = "urgent" + (dC("d" + n + "Urg") ? " actif" : ""); }
-function dEnsemble(n) {
-  return '<div class="bloc" id="dEns' + n + '"><label><input type="checkbox" id="d' + n + 'Ens" onchange="majEns(' + n + ')">Cette demande va avec une autre demande (commande + boules de Noël)</label>' +
+function dEnsemble(n) {       // 26.12 fr : deux boutons « Va avec … » (une case cachée par bouton), un seul nom
+  var liens = n === 1 ? '<button type="button" class="lienBtn" id="d1BtnP" aria-pressed="false" onclick="basculerLien(1,\'P\')">Va avec des boules de Noël</button>'
+    : '<button type="button" class="lienBtn" id="d2BtnP" aria-pressed="false" onclick="basculerLien(2,\'P\')">Va avec la commande</button>' +
+      '<button type="button" class="lienBtn" id="d2BtnB" aria-pressed="false" onclick="basculerLien(2,\'B\')">autre boule de Noël</button>';
+  var aide = n === 1 ? 'Coche si cette commande va avec des boules de Noël : envoie-les aussi, avec le même nom.'
+    : '« Va avec la commande » relie ces boules à la commande. le bouton du bas relie-les à l\'autre type de boule (son nom l\'indique), avec le même nom.';
+  return '<div class="bloc" id="dEns' + n + '"><div class="liens">' + liens + '</div><div class="aide" style="margin-top:6px">' + aide + '</div>' +
+    '<input type="checkbox" id="d' + n + 'Ens" hidden onchange="majEns(' + n + ')">' + (n === 2 ? '<input type="checkbox" id="d2EnsB" hidden onchange="majEns(2)">' : '') +
     '<div id="d' + n + 'EnsBloc" style="display:none">' + dChamp("d" + n + "EnsNom", "Nom de l\'ensemble (obligatoire)") +
+    '<div class="aide" style="margin-top:4px">Même nom sur chaque demande liée (accents et majuscules sans importance).</div>' +
     '<div id="d' + n + 'EnsInfo" style="font-size:12px;opacity:.8;margin-top:4px"></div>' +
-    '<a href="#" style="font-size:13px;display:inline-block;margin-top:6px" onclick="annulerEnsemble();return false">Ce n\'est finalement pas lié</a></div></div>';
+    '<a href="#" style="font-size:13px;display:inline-block;margin-top:6px;color:var(--doux)" onclick="annulerEnsemble();return false">Ce n\'est finalement pas lié</a></div></div>';
 }
 var ENS_DUREE = 2 * 3600 * 1000;      // le lien « va avec l\'autre demande » est retenu 2 h
 function lireEns() {
@@ -1184,7 +1197,22 @@ function lireEns() {
   DEM.ens = e; return e;
 }
 function ecrireEns(e) { DEM.ens = e; try { if (e) localStorage.setItem("mk_ens", JSON.stringify(e)); else localStorage.removeItem("mk_ens"); } catch (x) {} }
-function majEns(n) { var b = document.getElementById("d" + n + "EnsBloc"); if (b) b.style.display = dC("d" + n + "Ens") ? "" : "none"; }
+function majEns(n) {      // affiche le champ du nom si un lien est choisi ; met les boutons à jour
+  var lien = dC("d" + n + "Ens") || (n === 2 && dC("d2EnsB"));
+  var b = document.getElementById("d" + n + "EnsBloc"); if (b) b.style.display = lien ? "" : "none";
+  [["P", "d" + n + "Ens"], ["B", "d2EnsB"]].forEach(function (x) {
+    var e = document.getElementById("d" + n + "Btn" + x[0]); if (!e) return;
+    var on = dC(x[1]); e.setAttribute("aria-pressed", on ? "true" : "false"); e.className = "lienBtn" + (on ? " actif" : "");
+  });
+}
+function basculerLien(n, quoi) {      // bouton « Va avec … » : coche ou décoche la case cachée correspondante
+  var c = document.getElementById(quoi === "P" ? "d" + n + "Ens" : "d2EnsB"); if (!c) return;
+  c.checked = !c.checked; majEns(n);
+}
+function majLibelleLienB() {      // 26.12 fr : le bouton du bas nomme l'autre type de boule (statique <-> tournante)
+  var b = document.getElementById("d2BtnB"); if (!b) return;
+  b.textContent = dC("d2TypeS") ? "boule tournante" : dC("d2TypeT") ? "boule statique" : "autre boule de Noël";
+}
 function appliquerEns() {
   var e = lireEns();
   [1, 2].forEach(function (n) {
@@ -1201,7 +1229,8 @@ function annulerEnsemble() {
   ecrireEns(null);
   [1, 2].forEach(function (n) {
     var c = document.getElementById("d" + n + "Ens"); if (!c) return;
-    c.checked = false; var nm = document.getElementById("d" + n + "EnsNom"); nm.value = ""; nm.readOnly = false;
+    c.checked = false; var cb = document.getElementById("d2EnsB"); if (n === 2 && cb) cb.checked = false;
+    var nm = document.getElementById("d" + n + "EnsNom"); nm.value = ""; nm.readOnly = false;
     document.getElementById("d" + n + "EnsInfo").textContent = ""; majEns(n);
   });
 }
@@ -1228,15 +1257,15 @@ function construireDemande() {
     '<div id="demMsg1" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn1" onclick="envoyerDemande(1)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF1").innerHTML = a;
-  var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' + dUrgent(2) + dEnsemble(2) +
+  var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' + dUrgent(2) +
+    '<div class="bloc"><h3>Type de boule (un seul choix)</h3><div class="cases">' + dRadio("d2Type", "d2TypeS", "statique", "Boules statiques") + dRadio("d2Type", "d2TypeT", "tournante", "Boules tournantes") + '</div>' +
+    '<div class="aide">Pour un mélange, fais deux demandes et relie-les avec le même nom (plus bas).</div></div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>' +
-    '<div class="cases">' + dCase("d2T1", "1 Boule de Noël Tournante = 4 €") + '</div><div class="cases">' + dCase("d2T5", "5 Boules de Noël Tournante = 15 €") + '</div>' +
-    '<div class="cases">' + dCase("d2S1", "1 Boule de Noël Statique = 2,5 €") + '</div><div class="cases">' + dCase("d2S5", "5 Boules de Noël Statique = 10 €") + '</div>' +
     '<div id="d2Total" style="margin:14px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;font-weight:700">Quantité totale : <span id="d2TotalN">0</span> boule(s)</div>';
   for (var j = 1; j <= 5; j++) {
     b += '<div class="boule"><h4>Boule ' + j + '</h4>' + dChamp("d2P" + j, "Prénoms") + '<div class="deux2"><div>' + dChamp("d2C" + j, "Couleur") + '</div><div>' + dChamp("d2Q" + j, "Quantité souhaitée", "number").replace("<input ", '<input min="0" max="99" inputmode="numeric" oninput="majTotalBoules()" ') + '</div></div></div>';
   }
-  b += '</div>' +
+  b += '</div>' + dEnsemble(2) +
     '<div class="bloc"><h3>Fichiers 3D (facultatif)</h3><div class="aide">Jusqu\'à 3 fichiers (STL, 3MF, STEP…), 20 Mo au plus chacun. Ils sont rangés tout seuls dans Google Drive avec ta demande.</div>' +
     '<input type="file" id="d2Fichier" multiple onchange="fichierChoisi(2)" style="margin-top:8px;max-width:100%"><div class="fichierMsg" id="d2FichierMsg"></div></div>' +
     '<div id="demMsg2" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn2" onclick="envoyerDemande(2)">Envoyer la demande</button>' +
@@ -1311,9 +1340,9 @@ function composerDemande(n) {
     client = client ? ((genre === "devis" ? "Devis : " : "Commande : ") + client) : "";
   } else {
     l.push("COMMANDE BOULE DE NOËL");
-    var choix = dCoches([["d2T1", "1 boule tournante (4 €)"], ["d2T5", "5 boules tournantes (15 €)"], ["d2S1", "1 boule statique (2,5 €)"], ["d2S5", "5 boules statiques (10 €)"]]);
-    if (!choix.length) manque.push("La formule (1 ou 5 boules)");
-    if (choix.length) l.push("Formule : " + choix.join(", "));
+    var typeB = dC("d2TypeS") ? "Boules statiques" : dC("d2TypeT") ? "Boules tournantes" : "";
+    if (!typeB) manque.push("Le type de boule (statiques ou tournantes)");
+    if (typeB) l.push("Formule : " + typeB);
     var prenoms = [], qtot = 0;
     for (var j = 1; j <= 5; j++) {
       var cou = dV("d2C" + j) ? [dV("d2C" + j)] : [];
@@ -1332,12 +1361,12 @@ function composerDemande(n) {
     client = "Boules de Noël" + (prenoms.length ? " : " + prenoms.join(", ") : "");
   }
   client = client.slice(0, 80);
-  var coche = dC("d" + n + "Ens"), nomEns = dV("d" + n + "EnsNom").slice(0, 60), eo = lireEns();
-  if (coche && !nomEns) manque.push("Le nom de l'ensemble (par exemple « Noël Dupont »)");
+  var coche = dC("d" + n + "Ens"), lienB = n === 2 && dC("d2EnsB"), nomEns = dV("d" + n + "EnsNom").slice(0, 60), eo = lireEns();
+  if ((coche || lienB) && !nomEns) manque.push("Le nom de l'ensemble (par exemple « Noël Dupont »)");
   if (manque.length) erreur = "Il manque :\n• " + manque.join("\n• ");
   if (!erreur && eo && eo.env.indexOf(n) < 0 && !coche)
-    erreur = "Tu as indiqué que ça va avec « " + eo.nom + " » : coche la case « Cette demande va avec une autre demande » (ou touche « Ce n'est finalement pas lié »).";
-  var ensemble = coche ? nomEns : "";
+    erreur = "Tu as indiqué que ça va avec « " + eo.nom + " » : touche « " + (n === 1 ? "Va avec des boules de Noël" : "Va avec la commande") + " » (ou « Ce n'est finalement pas lié »).";
+  var ensemble = (coche || lienB) ? nomEns : "";
   var urgent = dC("d" + n + "Urg");
   if (n === 1 && dC("d1Entreprise")) l.unshift("ENTREPRISE : OUI");
   if (n === 1 && dC("d1PieceTest")) l.unshift("PIECE TEST : OUI");
@@ -1345,7 +1374,7 @@ function composerDemande(n) {
   if (ensemble) l.unshift("ENSEMBLE : " + ensemble);
   var texte = l.join("\n");
   if (!erreur && texte.length > 2400) erreur = "Le texte est trop long : raccourcis un peu les descriptions.";
-  return {erreur: erreur, client: client, genre: genre, texte: texte, ensemble: ensemble, urgent: urgent};
+  return {erreur: erreur, client: client, genre: genre, texte: texte, ensemble: ensemble, urgent: urgent, paire: coche};
 }
 function nouvelIdDemande() {
   var c = "abcdefghijklmnopqrstuvwxyz0123456789", r = "", i, t = new Uint8Array(20);
@@ -1392,10 +1421,12 @@ function envoyerDemande(n) {
       var fichierOk = !!(joints.length && rep && rep.fichier);
       mdAjouter({rid: rid, client: d.client, genre: d.genre, forme: n, champs: snap, ms: Date.now(), fichier: fichierOk ? joints.map(function (x) { return x.name; }).join(", ") : ""});
       var e0 = lireEns(), suite = "";
-      if (d.ensemble) {
+      if (d.paire) {
         if (e0 && e0.env.indexOf(n) < 0) { ecrireEns(null); suite = " Les deux demandes sont liées sous « " + d.ensemble + " »."; }
         else { ecrireEns({nom: d.ensemble, env: [n], t: Date.now()});
                suite = " N'oublie pas d'envoyer aussi « " + (n === 1 ? "Commande boule de Noël" : "Demande de commande") + " » : elle sera liée à « " + d.ensemble + " »."; }
+      } else if (d.ensemble) {
+        suite = " Elle est liée à « " + d.ensemble + " » : envoie aussi l'autre boule de Noël avec le même nom.";
       }
       document.getElementById("demF" + n).innerHTML = ""; if (n === 1 || n === 2) { document.getElementById("demF1").innerHTML = ""; document.getElementById("demF2").innerHTML = ""; construireDemande(); }
       retourDemande();
@@ -1495,7 +1526,7 @@ function snapshotForme(n) {
   if (!z) return o;
   Array.prototype.forEach.call(z.querySelectorAll("input,select,textarea"), function (e) {
     if (!e.id || e.type === "file" || /Ens|Urg|PieceTest/.test(e.id) || /^d1S\d$/.test(e.id)) return;
-    o[e.id] = e.type === "checkbox" ? e.checked : e.value;
+    o[e.id] = (e.type === "checkbox" || e.type === "radio") ? e.checked : e.value;
   });
   return o;
 }
@@ -1568,9 +1599,9 @@ function recommander(rid) {
   var o = r.champs || {};
   Object.keys(o).forEach(function (id) {
     var e = document.getElementById(id); if (!e) return;
-    if (e.type === "checkbox") e.checked = !!o[id]; else e.value = o[id];
+    if (e.type === "checkbox" || e.type === "radio") e.checked = !!o[id]; else e.value = o[id];
   });
-  if (n === 2) majTotalBoules();
+  if (n === 2) { majTotalBoules(); majLibelleLienB(); }
   var m = document.getElementById("demMsg" + n); if (m) m.textContent = "Demande reprise : vérifie, change ce que tu veux, puis envoie.";
 }
 
