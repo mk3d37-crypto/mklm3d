@@ -168,12 +168,19 @@ function majAffichage(){
  document.querySelectorAll('#list li').forEach(li=>{const s=all.find(x=>x.id===li.dataset.id);if(!s)return;const b=li.querySelector('b.g');const g=gtxt(s.n);b.textContent=g.t;b.className='g '+g.c});
  if(courant)show(courant);
 }
-async function charger(){
- try{const r=await fetch('rangement-stock.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-  if(j.stock){STOCK=j.stock}
-  const m=document.getElementById('maj');if(m&&j.maj)m.textContent='Relevé le '+j.maj;
-  majAffichage();
- }catch(e){}
+const URL_STOCK='https://script.google.com/macros/s/AKfycbx7eJhzGBTx3vPhKXp67mBgkr87OsbNaVkNblcOGwLJ-1EyR3drY2TYioodY5BXsFJ_4Q/exec';
+// Les poids viennent du script Google du Carnet (mis à jour à chaque changement de bobine), chargés en JSONP.
+window.recevoirStock=function(j){
+ if(!j||!j.ok)return;
+ if(j.stock&&Object.keys(j.stock).length)STOCK=j.stock;
+ const m=document.getElementById('maj');if(m&&j.maj)m.textContent='Relevé le '+j.maj;
+ majAffichage();
+};
+function charger(){
+ const ancien=document.getElementById('stockJsonp');if(ancien)ancien.remove();
+ const s=document.createElement('script');s.id='stockJsonp';
+ s.src=URL_STOCK+(URL_STOCK.includes('?')?'&':'?')+'action=stock_bobines&callback=recevoirStock&t='+Date.now();
+ document.head.appendChild(s);
 }
 charger();setInterval(charger,30000);
 }
