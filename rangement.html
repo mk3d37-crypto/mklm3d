@@ -69,7 +69,8 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
 .bt span{font-weight:500;font-size:13px;color:var(--mute)}
 .row{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 46px}
 .sp em{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.15;font:700 12px Figtree,sans-serif;font-style:normal;z-index:2}
-.sp em small{display:block;font-size:10px;font-weight:600;color:var(--mute)}
+.sp em small{display:block;font-size:9.5px;font-weight:600;color:var(--mute)}
+.sp em .big{display:block;font-size:13px;font-weight:800}
 .g.lo{color:#e3192b}.g.mid{color:#d97706}.g.hi{color:#16a34a}
 .row::after{content:"";position:absolute;left:-4px;right:-4px;top:calc(50% - 9px);height:5px;border-radius:3px;background:var(--rod);z-index:0}
 .rl{font-size:12px;color:var(--mute);margin:2px 0 4px}
@@ -119,7 +120,8 @@ const D=[
 let STOCK={'Perle nacre':[1000],'Marbre de Carrare':[1000,320],'Jaune pastel':[1000],'Jaune galbinus':[1000,370],'Orange pastel':[1000],'Skin ton':[1000,885],'Blanc albus':[962,630],'Noir wave':[1000,1000,1000,830],'Noir nebula':[430],'Gris temeo':[1000,190],'Aluminium':[1000,1020],'Orange':[1000,720],'Terre cuite':[1000,200],'Rouge cristal':[1000,756],'Rouge rubrum':[1000,25],'Rose pastel':[1000],'Rose vénus':[1000,589],'Fuchsia nebula':[1000,162],'Violet pastel':[1000],'Violet indigo':[1000,880],'Prune intense':[1000],'Bleu cristal':[1000,491],'Bleu caelum':[1000,1000,267],'Bleu éclat':[534],'Turquoise':[1000,780],'Vert cristal':[1000,780],'Vert spes':[218],'Khaki-camo':[1025],'Camo vert':[795],'Marron castaneus':[1000,620]};
 let courant=null;
 // t : texte court (cases et liste) ; d : texte complet (fiche détaillée)
-const gtxt=n=>{const g=STOCK[n];if(!g)return{t:'vide',d:'vide',c:'lo'};const m=Math.min(...g);const c=m<200?'lo':m<500?'mid':'hi';if(g.length>1)return{t:g.length+' bob.',d:g.map(x=>Math.round(x)+' g sur 1000 g').join(' et '),c};return{t:Math.round(g[0])+' g<small>sur 1000</small>',d:Math.round(g[0])+' g sur 1000 g',c}};
+// Bobine en cours = celle qui a le moins de grammes ; si plusieurs bobines, le total est écrit dessous.
+const gtxt=n=>{const g=STOCK[n];if(!g)return{t:'vide',d:'vide',c:'lo'};const m=Math.min(...g);const c=m<200?'lo':m<500?'mid':'hi';const v=Math.round(m);const base='<b class="big">'+v+' g</b><small>sur 1000</small>';if(g.length>1)return{t:base+'<small>'+g.length+' bobines</small>',d:'Bobine en cours : '+v+' g sur 1000 g. Au total '+g.length+' bobines ('+g.map(x=>Math.round(x)+' g').join(', ')+')',c};return{t:base,d:v+' g sur 1000 g',c}};
 const all=[];
 D.forEach((bx,b)=>bx.forEach((rw,r)=>rw.forEach((s,i)=>{if(s)all.push({n:s[0],c:s[1],a:s[2],k:s[3]||'',b,r,i,id:`s${b}${r}${i}`})})));
 const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
