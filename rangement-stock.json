@@ -1,0 +1,117 @@
+{
+ "maj": "19/12/2026 19:10",
+ "stock": {
+  "Blanc albus": [
+   962,
+   630
+  ],
+  "Noir wave": [
+   1000,
+   1000,
+   1000,
+   830
+  ],
+  "Marbre de Carrare": [
+   1000,
+   320
+  ],
+  "Jaune pastel": [
+   1000
+  ],
+  "Jaune galbinus": [
+   1000,
+   370
+  ],
+  "Orange pastel": [
+   1000
+  ],
+  "Skin ton": [
+   1000,
+   885
+  ],
+  "Noir nebula": [
+   430
+  ],
+  "Gris temeo": [
+   1000,
+   190
+  ],
+  "Aluminium": [
+   1000,
+   1020
+  ],
+  "Orange": [
+   1000,
+   720
+  ],
+  "Terre cuite": [
+   1000,
+   200
+  ],
+  "Rouge cristal": [
+   1000,
+   756
+  ],
+  "Rouge rubrum": [
+   1000,
+   25
+  ],
+  "Rose pastel": [
+   1000
+  ],
+  "Rose vénus": [
+   1000,
+   589
+  ],
+  "Fuchsia nebula": [
+   1000,
+   162
+  ],
+  "Violet pastel": [
+   1000
+  ],
+  "Violet indigo": [
+   1000,
+   880
+  ],
+  "Prune intense": [
+   1000
+  ],
+  "Bleu cristal": [
+   1000,
+   491
+  ],
+  "Bleu caelum": [
+   1000,
+   1000,
+   267
+  ],
+  "Bleu éclat": [
+   534
+  ],
+  "Turquoise": [
+   1000,
+   780
+  ],
+  "Vert cristal": [
+   1000,
+   780
+  ],
+  "Khaki-camo": [
+   1025
+  ],
+  "Camo vert": [
+   795
+  ],
+  "Marron castaneus": [
+   1000,
+   620
+  ],
+  "Perle nacre": [
+   1000
+  ],
+  "Vert spes": [
+   218
+  ]
+ }
+}
