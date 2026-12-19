@@ -55,6 +55,7 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
     <input id="q" type="search" placeholder="Ex. skin ton, peau, bleu, noir…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Couleur à chercher">
     <button class="clear" id="clr" aria-label="Effacer">×</button>
   </div>
+  <div class="hits"><label class="hit" style="cursor:pointer">📷 Prendre une photo<input id="pfile" type="file" accept="image/*" capture="environment" hidden></label></div>
   <div class="hits" id="hits"></div>
   <div class="ans" id="ans" aria-live="polite"></div>
   <div class="none" id="none"></div>
@@ -66,8 +67,9 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
 .box.lit{border-color:var(--acc)}
 .bt{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:17px;margin-bottom:8px}
 .bt span{font-weight:500;font-size:13px;color:var(--mute)}
-.row{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 34px}
-.sp em{position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);white-space:nowrap;font:700 11px Figtree,sans-serif;font-style:normal;z-index:2}
+.row{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 46px}
+.sp em{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.15;font:700 12px Figtree,sans-serif;font-style:normal;z-index:2}
+.sp em small{display:block;font-size:10px;font-weight:600;color:var(--mute)}
 .g.lo{color:#e3192b}.g.mid{color:#d97706}.g.hi{color:#16a34a}
 .row::after{content:"";position:absolute;left:-4px;right:-4px;top:calc(50% - 9px);height:5px;border-radius:3px;background:var(--rod);z-index:0}
 .rl{font-size:12px;color:var(--mute);margin:2px 0 4px}
@@ -94,6 +96,7 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
 .list li span{flex:1}
 .list li b{white-space:nowrap;font-weight:600;color:var(--mute);font-size:14px}
 h3{font-size:20px;font-weight:800;margin:0 0 10px}
+@media(max-width:760px){.list{columns:1}.list li{flex-wrap:wrap}.list li span{flex:1 1 100%}.list li b{font-size:13px}}
 </style>
 <section class="band">
   <h3>Toutes les couleurs</h3>
@@ -115,7 +118,8 @@ const D=[
 ];
 let STOCK={'Perle nacre':[1000],'Marbre de Carrare':[1000,320],'Jaune pastel':[1000],'Jaune galbinus':[1000,370],'Orange pastel':[1000],'Skin ton':[1000,885],'Blanc albus':[962,630],'Noir wave':[1000,1000,1000,830],'Noir nebula':[430],'Gris temeo':[1000,190],'Aluminium':[1000,1020],'Orange':[1000,720],'Terre cuite':[1000,200],'Rouge cristal':[1000,756],'Rouge rubrum':[1000,25],'Rose pastel':[1000],'Rose vénus':[1000,589],'Fuchsia nebula':[1000,162],'Violet pastel':[1000],'Violet indigo':[1000,880],'Prune intense':[1000],'Bleu cristal':[1000,491],'Bleu caelum':[1000,1000,267],'Bleu éclat':[534],'Turquoise':[1000,780],'Vert cristal':[1000,780],'Vert spes':[218],'Khaki-camo':[1025],'Camo vert':[795],'Marron castaneus':[1000,620]};
 let courant=null;
-const gtxt=n=>{const g=STOCK[n];if(!g)return{t:'vide',c:'lo'};if(g.length>2)return{t:g.length+' bob.',c:'hi'};const m=Math.min(...g);return{t:g.map(x=>Math.round(x)).join(' / ')+' g',c:m<200?'lo':m<500?'mid':'hi'}};
+// t : texte court (cases et liste) ; d : texte complet (fiche détaillée)
+const gtxt=n=>{const g=STOCK[n];if(!g)return{t:'vide',d:'vide',c:'lo'};const m=Math.min(...g);const c=m<200?'lo':m<500?'mid':'hi';if(g.length>1)return{t:g.length+' bob.',d:g.map(x=>Math.round(x)+' g sur 1000 g').join(' et '),c};return{t:Math.round(g[0])+' g<small>sur 1000</small>',d:Math.round(g[0])+' g sur 1000 g',c}};
 const all=[];
 D.forEach((bx,b)=>bx.forEach((rw,r)=>rw.forEach((s,i)=>{if(s)all.push({n:s[0],c:s[1],a:s[2],k:s[3]||'',b,r,i,id:`s${b}${r}${i}`})})));
 const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -140,7 +144,7 @@ function show(s){
  if(!s){ans.className='ans';plan.classList.remove('dim');return}
  $(s.id).classList.add('on');$('b'+s.b).classList.add('lit');plan.classList.add('dim');
  ans.className='ans show';
- ans.innerHTML=`<span class="dot sp big ${s.k}" style="--c:${s.c}"></span><div><h2>${esc(s.n)}</h2><p><b>Boîte ${s.b+1}</b> (${BOX[s.b]}), <b>rangée ${ROW[s.r]}</b>, <b>bobine n° ${s.i+1}</b> en partant de la gauche.</p><p class="rest">Reste : <b class="g ${gtxt(s.n).c}">${gtxt(s.n).t}</b></p></div>`;
+ ans.innerHTML=`<span class="dot sp big ${s.k}" style="--c:${s.c}"></span><div><h2>${esc(s.n)}</h2><p><b>Boîte ${s.b+1}</b> (${BOX[s.b]}), <b>rangée ${ROW[s.r]}</b>, <b>bobine n° ${s.i+1}</b> en partant de la gauche.</p><p class="rest">Reste : <b class="g ${gtxt(s.n).c}">${gtxt(s.n).d}</b></p></div>`;
 }
 function pick(id,scroll){const s=all.find(x=>x.id===id);show(s);if(scroll)$(id).scrollIntoView({behavior:'smooth',block:'center'})}
 
@@ -164,10 +168,17 @@ plan.addEventListener('click',e=>{const b=e.target.closest('button.sp');if(b){pi
 $('list').addEventListener('click',e=>{const li=e.target.closest('li');if(li){q.value='';hits.innerHTML='';pick(li.dataset.id,true)}});
 
 function majAffichage(){
- document.querySelectorAll('button.sp[aria-label]').forEach(b=>{const e=b.querySelector('em');if(!e)return;const g=gtxt(b.getAttribute('aria-label'));e.textContent=g.t;e.className='g '+g.c});
- document.querySelectorAll('#list li').forEach(li=>{const s=all.find(x=>x.id===li.dataset.id);if(!s)return;const b=li.querySelector('b.g');const g=gtxt(s.n);b.textContent=g.t;b.className='g '+g.c});
+ document.querySelectorAll('button.sp[aria-label]').forEach(b=>{const e=b.querySelector('em');if(!e)return;const g=gtxt(b.getAttribute('aria-label'));e.innerHTML=g.t;e.className='g '+g.c});
+ document.querySelectorAll('#list li').forEach(li=>{const s=all.find(x=>x.id===li.dataset.id);if(!s)return;const b=li.querySelector('b.g');const g=gtxt(s.n);b.innerHTML=g.t;b.className='g '+g.c});
  if(courant)show(courant);
 }
+// Photo : moyenne de couleur au centre de l'image, puis la couleur la plus proche
+const pf=$('pfile');let lastM=null;
+const hexOf=m=>'#'+m.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const corr=()=>'<div style="margin-top:10px"><p class="sub" style="margin:0 0 6px">Aidez la page à progresser : choisissez la bonne couleur puis copiez le texte.</p><select id="corrsel" style="font:600 15px Figtree,sans-serif;padding:8px;border-radius:10px;max-width:100%">'+all.map(s=>'<option>'+esc(s.n)+'</option>').join('')+'</select> <button class="hit" id="corrbtn">Préparer le texte</button><textarea id="corrtxt" readonly rows="2" style="width:100%;margin-top:8px;font:14px monospace;display:none"></textarea></div>';
+pf.addEventListener('change',()=>{const f=pf.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const W=img.naturalWidth,H=img.naturalHeight;c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);const sw=Math.round(W*.3),sh=Math.round(H*.3);const d=x.getImageData(Math.round((W-sw)/2),Math.round((H-sh)/2),sw,sh).data;let r=0,g=0,b=0,n=0;for(let p=0;p<d.length;p+=4){const R=d[p],G=d[p+1],B=d[p+2];if(R>235&&G>235&&B>235)continue;r+=R;g+=G;b+=B;n++}if(!n){none.textContent='Photo illisible.';return}const m=[r/n,g/n,b/n];lastM=m;const rank=all.map(s=>{const h=s.c.replace('#','');const t=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return{s,d:Math.hypot(m[0]-t[0],m[1]-t[1],m[2]-t[2])}}).sort((a,b)=>a.d-b.d);show(rank[0].s);const second=rank[1].s;none.innerHTML='Couleur mesurée sur la photo : <span class="dot" style="background:rgb('+m.map(Math.round).join(',')+')"></span>. Si ce n\'est pas la bonne, essayez : <button class="hit" data-id="'+second.id+'">'+esc(second.n)+'</button>'+corr()};img.src=URL.createObjectURL(f)});
+none.addEventListener('click',e=>{if(e.target.id==='corrbtn'){const t=document.getElementById('corrtxt');t.style.display='block';t.value='Correction photo : '+document.getElementById('corrsel').value+' = '+hexOf(lastM)+' ('+new Date().toLocaleDateString('fr-FR')+')';t.focus();t.select();return}const h=e.target.closest('.hit');if(h)pick(h.dataset.id,false)});
+
 const URL_STOCK='https://script.google.com/macros/s/AKfycbx7eJhzGBTx3vPhKXp67mBgkr87OsbNaVkNblcOGwLJ-1EyR3drY2TYioodY5BXsFJ_4Q/exec';
 // Les poids viennent du script Google du Carnet (mis à jour à chaque changement de bobine), chargés en JSONP.
 window.recevoirStock=function(j){
