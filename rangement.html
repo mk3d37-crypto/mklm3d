@@ -67,8 +67,8 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
 .box.lit{border-color:var(--acc)}
 .bt{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:17px;margin-bottom:8px}
 .bt span{font-weight:500;font-size:13px;color:var(--mute)}
-.row{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 46px}
-.sp em{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.15;font:700 12px Figtree,sans-serif;font-style:normal;z-index:2}
+.row{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 74px}
+.sp em{position:absolute;left:50%;top:calc(100% + 20px);transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.15;font:700 12px Figtree,sans-serif;font-style:normal;z-index:2}
 .sp em small{display:block;font-size:9.5px;font-weight:600;color:var(--mute)}
 .sp em .big{display:block;font-size:13px;font-weight:800}
 .g.lo{color:#e3192b}.g.mid{color:#d97706}.g.hi{color:#16a34a}
@@ -94,10 +94,10 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
 .list{columns:3 230px;column-gap:24px;margin:0;padding:0;list-style:none}
 .list li{break-inside:avoid;display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
 .list li .dot{width:22px;height:22px}
-.list li span{flex:1}
+.list li .nm{flex:1;min-width:0}
 .list li b{white-space:nowrap;font-weight:600;color:var(--mute);font-size:14px}
 h3{font-size:20px;font-weight:800;margin:0 0 10px}
-@media(max-width:760px){.list{columns:1}.list li{flex-wrap:wrap}.list li span{flex:1 1 100%}.list li b{font-size:13px}}
+@media(max-width:760px){.list{columns:1}.list li{flex-wrap:wrap}.list li .nm{flex:1 1 100%}.list li b{font-size:13px}}
 </style>
 <section class="band">
   <h3>Toutes les couleurs</h3>
@@ -136,7 +136,7 @@ plan.innerHTML=D.map((bx,b)=>`<div class="box" id="b${b}"><div class="bt">Boîte
   rw.map((s,i)=>s?`<button class="sp ${s[3]||''}" id="s${b}${r}${i}" style="--c:${s[1]}" aria-label="${esc(s[0])}" title="${esc(s[0])}"><i>${i+1}</i><em class="g ${gtxt(s[0]).c}">${gtxt(s[0]).t}</em></button>`:`<span class="sp free"><i>${i+1}</i></span>`).join('')+`</div>`).join('')+`</div>`).join('');
 
 const sorted=[...all].sort((x,y)=>x.n.localeCompare(y.n,'fr'));
-$('list').innerHTML=sorted.map(s=>`<li data-id="${s.id}">${dot(s)}<span>${esc(s.n)}</span><b>Boîte ${s.b+1} · ${s.r?'bas':'haut'} · n° ${s.i+1}</b><b class="g ${gtxt(s.n).c}">${gtxt(s.n).t}</b></li>`).join('');
+$('list').innerHTML=sorted.map(s=>`<li data-id="${s.id}">${dot(s)}<span class="nm">${esc(s.n)}</span><b>Boîte ${s.b+1} · ${s.r?'bas':'haut'} · n° ${s.i+1}</b><b class="g ${gtxt(s.n).c}">${esc(gtxt(s.n).d)}</b></li>`).join('');
 
 function show(s){
  courant=s;
@@ -171,7 +171,7 @@ $('list').addEventListener('click',e=>{const li=e.target.closest('li');if(li){q.
 
 function majAffichage(){
  document.querySelectorAll('button.sp[aria-label]').forEach(b=>{const e=b.querySelector('em');if(!e)return;const g=gtxt(b.getAttribute('aria-label'));e.innerHTML=g.t;e.className='g '+g.c});
- document.querySelectorAll('#list li').forEach(li=>{const s=all.find(x=>x.id===li.dataset.id);if(!s)return;const b=li.querySelector('b.g');const g=gtxt(s.n);b.innerHTML=g.t;b.className='g '+g.c});
+ document.querySelectorAll('#list li').forEach(li=>{const s=all.find(x=>x.id===li.dataset.id);if(!s)return;const b=li.querySelector('b.g');const g=gtxt(s.n);b.textContent=g.d;b.className='g '+g.c});
  if(courant)show(courant);
 }
 // Photo : moyenne de couleur au centre de l'image, puis la couleur la plus proche
