@@ -55,7 +55,7 @@ h1{font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0 0 4p
     <input id="q" type="search" placeholder="Ex. skin ton, peau, bleu, noir…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Couleur à chercher">
     <button class="clear" id="clr" aria-label="Effacer">×</button>
   </div>
-  <div class="hits"><label class="hit" style="cursor:pointer">📷 Prendre une photo<input id="pfile" type="file" accept="image/*" capture="environment" hidden></label></div>
+  <div class="hits"><label class="hit" style="cursor:pointer">📷 Prendre une photo<input id="pfile" type="file" accept="image/*" capture="environment" hidden></label><button class="hit" id="qrRange" type="button">🔳 QR de rangement (2 cm)</button></div>
   <div class="hits" id="hits"></div>
   <div class="ans" id="ans" aria-live="polite"></div>
   <div class="none" id="none"></div>
@@ -196,6 +196,19 @@ function charger(){
  document.head.appendChild(s);
 }
 charger();setInterval(charger,30000);
+// Planche de QR de rangement : un QR de 2 x 2 cm par bobine (sans texte), qui rouvre cette page sur la couleur
+{const ls=document.createElement('script');ls.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';document.head.appendChild(ls);
+ $('qrRange').addEventListener('click',()=>{
+  if(typeof qrcode==='undefined'){alert('Le générateur de QR n\u2019a pas pu se charger : vérifiez la connexion et réessayez.');return}
+  const base=location.origin+location.pathname,svgs=[];
+  all.forEach(s=>{const n=Math.max(1,(STOCK[s.n]||[]).length);
+   const q=qrcode(0,'M');q.addData(base+'?c='+encodeURIComponent(s.n));q.make();
+   const t=q.createSvgTag({cellSize:4,margin:4,scalable:true});for(let i=0;i<n;i++)svgs.push(t)});
+  const w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer les QR.');return}
+  const pages=[];for(let k=0;k<svgs.length;k+=88)pages.push('<div class="p">'+svgs.slice(k,k+88).join('')+'</div>');
+  w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR de rangement des bobines</title><style>@page{size:A4;margin:8mm}body{margin:8mm;font-family:Arial,sans-serif}.p{display:grid;grid-template-columns:repeat(8,20mm);grid-auto-rows:20mm;gap:4mm;justify-content:start;page-break-after:always}.p:last-of-type{page-break-after:auto}.p svg{width:20mm;height:20mm;outline:1px dashed #bbb;outline-offset:1.5mm}@media print{.aide{display:none}body{margin:0}.p svg{outline-color:#ddd}}</style><p class="aide">Imprimez cette page \u00e0 100 % (Ctrl+P), d\u00e9coupez les carr\u00e9s et collez un QR sur chaque bobine.</p>'+pages.join('')+'</html>');
+  w.document.close();
+ });}
 // QR de rangement collé sur une bobine : rangement.html?c=<couleur> ouvre directement la fiche de la couleur
 {const pc=new URLSearchParams(location.search).get('c');
  if(pc){const t=norm(pc);const s=all.find(x=>x.nn===t);
