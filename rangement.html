@@ -200,13 +200,13 @@ charger();setInterval(charger,30000);
 {const ls=document.createElement('script');ls.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';document.head.appendChild(ls);
  $('qrRange').addEventListener('click',()=>{
   if(typeof qrcode==='undefined'){alert('Le générateur de QR n\u2019a pas pu se charger : vérifiez la connexion et réessayez.');return}
-  const base=location.origin+location.pathname,svgs=[];
+  const base=location.origin+location.pathname,cases=[];
   all.forEach(s=>{const n=Math.max(1,(STOCK[s.n]||[]).length);
    const q=qrcode(0,'M');q.addData(base+'?c='+encodeURIComponent(s.n));q.make();
-   const t=q.createSvgTag({cellSize:4,margin:4,scalable:true});for(let i=0;i<n;i++)svgs.push(t)});
-  const w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer les QR.');return}
-  const pages=[];for(let k=0;k<svgs.length;k+=88)pages.push('<div class="p">'+svgs.slice(k,k+88).join('')+'</div>');
-  w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR de rangement des bobines</title><style>@page{size:A4;margin:8mm}body{margin:8mm;font-family:Arial,sans-serif}.p{display:grid;grid-template-columns:repeat(8,20mm);grid-auto-rows:20mm;gap:4mm;justify-content:start;page-break-after:always}.p:last-of-type{page-break-after:auto}.p svg{width:20mm;height:20mm;outline:1px dashed #bbb;outline-offset:1.5mm}@media print{.aide{display:none}body{margin:0}.p svg{outline-color:#ddd}}</style><p class="aide">Imprimez cette page \u00e0 100 % (Ctrl+P), d\u00e9coupez les carr\u00e9s et collez un QR sur chaque bobine.</p>'+pages.join('')+'</html>');
+   const t='<div class="e">'+q.createSvgTag({cellSize:4,margin:4,scalable:true})+'<span>'+esc(s.n)+'</span></div>';for(let i=0;i<n;i++)cases.push(t)});
+  const w=window.open('','_blank');if(!w){alert('Autorisez les fen\u00eatres pop-up pour imprimer les QR.');return}
+  const pages=[];for(let k=0;k<cases.length;k+=80)pages.push('<div class="p">'+cases.slice(k,k+80).join('')+'</div>');
+  w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR de rangement des bobines</title><style>@page{size:A4;margin:8mm}body{margin:8mm;font-family:Arial,sans-serif}.barre{position:sticky;top:0;background:#fff;padding:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;z-index:2}.barre button{font-size:15px;padding:8px 16px;border:1px solid #888;border-radius:8px;background:#f3f3f3;cursor:pointer}.barre .imp{background:#14161b;color:#fff;border-color:#14161b}.p{display:grid;grid-template-columns:repeat(8,20mm);grid-auto-rows:26mm;gap:1.5mm 4mm;justify-content:start;page-break-after:always}.p:last-of-type{page-break-after:auto}.e{width:20mm;height:26mm;display:flex;flex-direction:column;align-items:center;overflow:hidden}.e svg{width:20mm;height:20mm;flex:0 0 20mm;outline:1px dashed #bbb;outline-offset:-1px}.e span{font-size:5.5pt;line-height:1.1;text-align:center;margin-top:.6mm;max-height:5.5mm;overflow:hidden}@media print{.barre{display:none}body{margin:0}}</style><div class="barre"><button class="imp" onclick="window.print()">Imprimer</button><button onclick="window.close()">Fermer</button><span>Imprimez \u00e0 100 %, d\u00e9coupez les carr\u00e9s et collez chaque QR sur la bobine de la couleur \u00e9crite dessous.</span></div>'+pages.join('')+'</html>');
   w.document.close();
  });}
 // QR de rangement collé sur une bobine : rangement.html?c=<couleur> ouvre directement la fiche de la couleur
