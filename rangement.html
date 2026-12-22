@@ -196,6 +196,11 @@ function charger(){
  document.head.appendChild(s);
 }
 charger();setInterval(charger,30000);
+// QR de rangement collé sur une bobine : rangement.html?c=<couleur> ouvre directement la fiche de la couleur
+{const pc=new URLSearchParams(location.search).get('c');
+ if(pc){const t=norm(pc);const s=all.find(x=>x.nn===t);
+  if(s){pick(s.id,true)}else{q.value=pc;show(null);none.textContent='« '+pc+' » n\u2019est pas encore rangée dans le rack.'}}}
+}
 </script>
 </body>
 </html>
