@@ -329,7 +329,7 @@ body.lecture .dock .modif,body.lecture #bCam.modif{display:none!important}
 <button class="grosbouton seulement-lecture" id="bSuivi" onclick="ouvrirSuivi()">📋 Suivre mes commandes</button>
 <div id="contenu"></div>
 <div class="voile" id="voile" onclick="plus(false)"></div>
-<div class="bas" id="outils" onclick="if (event.target.closest('button') && event.target.closest('button').id !== 'bouton') plus(false)"><button id="bFil" onclick="ouvrirFil()">◎<br>Filaments</button><button id="bProd" onclick="ouvrirProd()">◫<br>Produits</button><button id="bPrix" class="modif" onclick="ouvrirPrix()">🧮<br>Prix</button><button id="bImp" onclick="ouvrirImp()">▤<br>À imprimer<span id="bImpN"></span></button><button id="bRepos" onclick="ouvrirRepos()">☾<br>Repos</button><button id="bouton" onclick="actualiser()">Actualiser</button><button id="bSuiviT" onclick="ouvrirSuivi()">📋<br>Suivi</button><button id="bFactT" class="modif" onclick="ouvrirFact()">€<br>Facturation</button><button id="bCam" style="display:none"></button></div>
+<div class="bas" id="outils" onclick="if (event.target.closest('button') && event.target.closest('button').id !== 'bouton') plus(false)"><button id="bFil" onclick="ouvrirFil()">◎<br>Filaments</button><button id="bProd" onclick="ouvrirProd()">◫<br>Produits</button><button id="bPrix" class="modif" onclick="ouvrirPrix()">🧮<br>Prix</button><button id="bImp" onclick="ouvrirImp()">▤<br>À imprimer<span id="bImpN"></span></button><button id="bRepos" onclick="ouvrirRepos()">☾<br>Repos</button><button id="bouton" onclick="actualiser()">Actualiser</button><button id="bSuiviT" onclick="ouvrirSuivi()">📋<br>Suivi</button><button id="bFactT" class="modif" onclick="ouvrirFact()">€<br>Facturation</button><button id="bCam" style="display:none"></button><button id="bDirect" class="modif" style="display:none" onclick="ouvrirDirect()">🎥<br>Atelier<br>en direct</button></div>
 <nav class="dock" id="dock"><button class="on" onclick="accueil()"><span>⌂</span>Accueil</button><button onclick="plus(false); ouvrirFil()"><span>◎</span>Filaments</button><button id="dAjout" aria-label="Ajouter" onclick="ajouter()">+</button><button class="modif" onclick="plus(false); ouvrirImp()"><span>▤</span>À imprimer</button><button class="seulement-lecture" onclick="plus(false); ouvrirProd()"><span>◫</span>Produits</button><button id="dPlus" onclick="plus()"><span>•••</span>Plus</button></nav>
 <div id="fSuivi" class="plein"><div class="tete"><b>📋 Suivi de mes commandes</b><button onclick="fermer('fSuivi')">Fermer</button></div><div id="suChips"></div><div id="suListe"></div></div>
 <div id="fDem" class="plein"><div class="tete"><b>✎ Demande de commande</b><button onclick="fermerDemande()">Fermer</button></div>
@@ -461,7 +461,7 @@ body.lecture .dock .modif,body.lecture #bCam.modif{display:none!important}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.16";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.17";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -503,7 +503,10 @@ function ajouter() {
   if (LECTURE) { plus(false); ouvrirDemande(); return; }
   var l = document.getElementById("fAjout"); l.className = "plein ouvert";
 }
+// 26.17 : la page du PC, par le tunnel privé WireGuard : ne s'ouvre que sur l'iPhone qui a la clé (jamais montré en lecture seule)
+function ouvrirDirect() { if (!LECTURE) location.href = "http://10.77.0.1:8765/"; }
 function boutonCamera() {
+  document.getElementById("bDirect").style.display = ETAT && ETAT.direct && !LECTURE ? "" : "none";
   var b = document.getElementById("bCam"), m = ((ETAT && ETAT.machines) || []).filter(function (x) { return x.camera; })[0];
   b.style.display = m ? "" : "none";
   if (!m) return;
