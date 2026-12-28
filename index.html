@@ -33,6 +33,12 @@ h2{font-size:11px;letter-spacing:.18em;color:var(--doux);text-transform:uppercas
 body.lecture .seulement-lecture{display:block}
 #fDem .avecUrg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
 #fDem .avecUrg .cases{flex-wrap:nowrap}
+.pj .f{display:flex;align-items:center;gap:10px;background:rgba(61,255,162,.08);border:1px solid rgba(61,255,162,.4);border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:6px;font-size:14px}
+.pj .f.mal{background:rgba(255,61,113,.1);border-color:rgba(255,61,113,.6)}
+.pj .f span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj .f.mal span{white-space:normal}
+.pj .f small{color:var(--doux);white-space:nowrap}
+.pj .f button{flex:none;margin:0;border:1px solid rgba(255,255,255,.25);background:none;padding:6px 11px;font-size:13px}
+.pj>button{margin:0;padding:10px 16px;font-size:14px;border-radius:12px;border:1.5px dashed rgba(0,240,255,.55);background:rgba(0,240,255,.06)}
 #fDem label.urgent{display:flex;align-items:center;gap:12px;flex:none;padding:10px 16px;border:2px solid #e61e32;border-radius:14px;color:#fff;cursor:pointer}
 #fDem label.urgent input{width:32px;height:32px;flex:none;margin:0;accent-color:#e61e32}
 #fDem label.urgent span{display:block;font-weight:800;font-size:19px;letter-spacing:.04em}
@@ -465,7 +471,7 @@ body.lecture .dock .modif,body.lecture #bCam.modif{display:none!important}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.18";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.19";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1350,17 +1356,17 @@ function construireDemande() {
       '<input class="champ" id="d1M' + i + '" type="text" autocomplete="off" style="flex:1;min-width:0;padding:8px 10px;font-size:14px"></label></div>' +
       '<label class="l">Dimensions en cm</label><div class="dim"><input class="champ" id="d1H' + i + '" placeholder="Hauteur" inputmode="decimal"><input class="champ" id="d1L' + i + '" placeholder="Largeur" inputmode="decimal">' +
       '<input class="champ" id="d1Lg' + i + '" placeholder="Longueur" inputmode="decimal"><input class="champ" id="d1D' + i + '" placeholder="Diamètre" inputmode="decimal"></div>' +
-      '<label class="l" for="d1K' + i + '">Commentaire sur cet objet (facultatif) : écris tout ce qui compte pour toi</label><textarea class="champ" id="d1K' + i + '" rows="3" maxlength="300" style="resize:vertical"></textarea></div>';
+      '<label class="l" for="d1K' + i + '">Commentaire sur cet objet (facultatif) : écris tout ce qui compte pour toi</label><textarea class="champ" id="d1K' + i + '" rows="3" maxlength="300" style="resize:vertical"></textarea><div class="pj" id="d1J' + i + '"></div></div>';
   }
   a += '<label class="l">Utilisation de l\'objet :</label><div class="cases">' + dCase("d1Int", "Intérieur") + dCase("d1Ext", "Extérieur") + '</div>' +
     '<label class="l">L\'objet doit être</label><div class="cases">' + dCase("d1Uv", "Résistant aux U.V.") + dCase("d1Temp", "Température extrême") + dCase("d1Flex", "Flexible") + dCase("d1Sol", "Solide") + '</div>' +
     '<label class="l">Plateau d\'impression</label><div class="cases">' + dCase("d1PLisse", "Plateau lisse") + dCase("d1PTexture", "Plateau texturé") + dCase("d1PCarbone", "Plateau carbone") + '</div>' +
     '<label class="l">Qualité d\'impression (obligatoire)</label><div class="cases">' + dCase("d1QNormale", "Qualité normale") + dCase("d1QSup", "Qualité supérieure") + dCase("d1QExtreme", "Qualité extrême") + '</div></div>' +
-    '<div class="bloc"><h3>Fichier 3D (facultatif)</h3><div class="aide">STL, 3MF, STEP… 20 Mo au plus. Il est rangé tout seul dans Google Drive avec ta demande.</div>' +
-    '<input type="file" id="d1Fichier" onchange="fichierChoisi()" style="margin-top:8px;max-width:100%"><div class="fichierMsg" id="d1FichierMsg"></div></div>' +
+    '<div class="aide" style="margin:10px 0">Fichiers 3D : STL, 3MF, STEP…, 20 Mo au plus chacun, 5 par objet. Ils sont rangés tout seuls dans Google Drive avec ta demande.</div>' +
     '<div id="demMsg1" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn1" onclick="envoyerDemande(1)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF1").innerHTML = a;
+  DEM.joints = {}; for (var k = 1; k <= 4; k++) majJoints(k);
   var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' +
     '<div class="bloc"><h3>Type de boule (un seul choix)</h3><div class="avecUrg"><div><div class="cases">' + dRadio("d2Type", "d2TypeS", "statique", "Boules statiques") + '</div><div class="cases">' + dRadio("d2Type", "d2TypeT", "tournante", "Boules tournantes") + '</div></div>' + dUrgent(2) + '</div>' +
     '<div class="aide">Pour un mélange, fais deux demandes et relie-les avec le même nom (plus bas).</div></div>' +
@@ -1423,7 +1429,7 @@ function composerDemande(n) {
     var objets = 0;
     for (var i = 1; i <= 4; i++) {
       if (!dV("d1O" + i)) {
-        if (dV("d1Q" + i) || dV("d1C" + i) || matiereObjet(i) || commentaireObjet(i) || dV("d1H" + i) || dV("d1L" + i) || dV("d1Lg" + i) || dV("d1D" + i)) manque.push("Objet " + i + " : le nom de l'objet");
+        if (joints(i).length || dV("d1Q" + i) || dV("d1C" + i) || matiereObjet(i) || commentaireObjet(i) || dV("d1H" + i) || dV("d1L" + i) || dV("d1Lg" + i) || dV("d1D" + i)) manque.push("Objet " + i + " : le nom de l'objet");
         continue;
       }
       objets++;
@@ -1498,7 +1504,8 @@ function envoyerDemande(n) {
   var rid = DEM.rid[n], snap = snapshotForme(n), fic = fichierPret(n);
   // fichiers déjà partis pour cette demande : un nouvel essai ne renvoie que ceux qui manquent
   var up = DEM.envoye[rid] || (DEM.envoye[rid] = {});
-  var aEnvoyer = fic ? fic.fichiers.filter(function (f) { return !up[f.name]; }) : [];
+  function cleF(f) { return n === 1 ? objetDe(f) + "|" + f.name : f.name; }
+  var aEnvoyer = fic ? fic.fichiers.filter(function (f) { return !up[cleF(f)]; }) : [];
   if (aEnvoyer.length) {
     var restants = aEnvoyer.slice(), rang = 0;
     (function suivant() {
@@ -1508,15 +1515,15 @@ function envoyerDemande(n) {
       b.textContent = "Envoi du fichier " + rang + "/" + aEnvoyer.length + "…";
       lireBase64(f, function (data) {
         if (!data) { fic.echec = (fic.echec ? fic.echec + " ; " : "") + "« " + f.name + " » n'a pas pu être lu"; suivant(); return; }
-        postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: f.name, data: data}, function (ok) {
-          if (ok) up[f.name] = true; else fic.echec = (fic.echec ? fic.echec + " ; " : "") + "« " + f.name + " » n'est pas parti (réseau ?)";
+        postFichier({action: "fichier_page", cle: CONFIG.k, rid: rid, genre: d.genre, nom: f.name, objet: n === 1 ? objetDe(f) : 0, data: data}, function (ok) {
+          if (ok) up[cleF(f)] = true; else fic.echec = (fic.echec ? fic.echec + " ; " : "") + "« " + f.name + " » n'est pas parti (réseau ?)";
           suivant();
         });
       });
     })();
   } else envoyerSuite();
   function envoyerSuite() {
-    var joints = fic ? fic.fichiers.filter(function (f) { return up[f.name]; }) : [];
+    var joints = fic ? fic.fichiers.filter(function (f) { return up[cleF(f)]; }) : [];
     b.textContent = "Envoi…";
     envoyerAction("&action=demande&rid=" + rid + "&forme=" + n + "&genre=" + d.genre + "&client=" + encodeURIComponent(d.client) +
                 "&texte=" + encodeURIComponent(d.texte + (fic && fic.echec ? "\nFICHIER A RECUPERER SUR DRIVE : " + fic.echec : "")) + (joints.length ? "&fichier=1" : ""),
@@ -1548,9 +1555,35 @@ function envoyerDemande(n) {
 
 // ---------- 26.12 a : fichier joint, produits, « Mes demandes »
 var EXT_OK = ["stl", "3mf", "step", "stp", "obj", "amf", "zip"], FICHIER_MAX = 20 * 1024 * 1024;
+// 26.19 : chaque objet a ses fichiers (5 au plus), ajoutés en une ou plusieurs fois, retirables avec ✕
+var JOINTS_MAX = 5;
+function joints(i) { return (DEM.joints && DEM.joints[i]) || []; }
+function objetDe(f) { for (var i = 1; i <= 4; i++) if (joints(i).indexOf(f) >= 0) return i; return 0; }
+function mo(f) { return f.size < 104858 ? Math.max(1, Math.round(f.size / 1024)) + " Ko" : (f.size / 1048576).toFixed(1).replace(".", ",") + " Mo"; }
+function majJoints(i, mot) {
+  var z = document.getElementById("d1J" + i), l = joints(i); if (!z) return;
+  z.innerHTML = '<label class="l">Fichiers 3D de l\'objet ' + i + ' (facultatif)</label>' + l.map(function (f, k) {
+    var v = verifFichier(f);
+    return '<div class="f' + (v ? " mal" : "") + '"><span>' + (v ? "✗ " : "📎 ") + esc(f.name) + (v ? " : " + esc(v) : "") + '</span><small>' + mo(f) + '</small>' +
+      '<button type="button" aria-label="Enlever ' + esc(f.name) + '" onclick="retirerJoint(' + i + ',' + k + ')">✕</button></div>';
+  }).join("") + (l.length < JOINTS_MAX ? '<button type="button" onclick="document.getElementById(\'d1F' + i + '\').click()">' + (l.length ? "+ Ajouter un autre fichier" : "+ Ajouter un fichier") + '</button>' : "") +
+    '<input type="file" id="d1F' + i + '" multiple style="display:none" onchange="ajouterJoints(' + i + ', this)"><div class="fichierMsg">' + esc(mot || (l.length >= JOINTS_MAX ? "5 fichiers : c'est le maximum pour un objet." : "")) + '</div>';
+}
+function ajouterJoints(i, champ) {
+  if (DEM.envoi) return;
+  var l = DEM.joints[i] = joints(i).slice(), mot = "";
+  Array.prototype.forEach.call(champ.files || [], function (f) {
+    if (l.some(function (x) { return x.name === f.name; })) { mot = "« " + f.name + " » est déjà dans la liste."; return; }
+    if (l.length >= JOINTS_MAX) { mot = "5 fichiers au plus par objet : les suivants n'ont pas été ajoutés."; return; }
+    l.push(f);
+  });
+  majJoints(i, mot);
+}
+function retirerJoint(i, k) { if (DEM.envoi) return; DEM.joints[i] = joints(i).filter(function (_f, x) { return x !== k; }); majJoints(i); }
 function fichiersDe(n) {
+  if (n === 1) return [1, 2, 3, 4].reduce(function (t, k) { return t.concat(joints(k)); }, []);
   var i = document.getElementById("d" + n + "Fichier");
-  return Array.prototype.slice.call((i && i.files) || [], 0, n === 2 ? 3 : 1);
+  return Array.prototype.slice.call((i && i.files) || [], 0, 3);
 }
 function fichierPret(n) {
   var liste = fichiersDe(n || 1);
