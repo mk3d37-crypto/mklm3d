@@ -330,6 +330,49 @@ padding:14px 16px calc(104px + env(safe-area-inset-bottom));background:#0E1430;b
 .dock #dAjout{width:62px;height:62px;border-radius:50%;justify-self:center;margin-top:-30px;font-size:32px;font-weight:200;color:#fff;background:linear-gradient(135deg,#00F0FF,#7A5CFF 60%,#FF3D71);box-shadow:0 0 24px rgba(122,92,255,.7)}
 body.lecture .dock .modif,body.lecture #bCam.modif{display:none!important}
 .dock .seulement-lecture{display:none}body.lecture .dock .seulement-lecture{display:block}
+/* ===== 26.23 : lien consultation (ordinateur de sa femme) : fond blanc. La page complète reste sombre. ===== */
+html.clair{--fond:#fff;--panneau:#F5F7FB;--panneau2:#fff;--bord:#CBD5E3;--texte:#101828;--doux:#55657C;--accent:#0A6E86;--retard:#C81E45;--jaune:#8A5A00;--ok:#0B7A48;background:#fff;color-scheme:light}
+html.clair body{background:#fff}
+html.clair .plein,html.clair #fImp,html.clair #fRepos,html.clair #camera{background:#fff}
+html.clair h1 span{color:#D81E4F}
+html.clair h2,html.clair .hero .facturer>span,html.clair .t .h{color:#55657C}
+html.clair .horloge span{color:#0A6E86}
+html.clair .entg .maj:first-of-type::before{background:#12A150;box-shadow:none}html.clair .entg .maj.vieux::before{background:#C98A00}
+html.clair button{border-color:#9DB4C8;background:#F1F5FA;color:#101828}
+html.clair #bSuivi,html.clair #bDemande{background:#E8F4F8;border-color:#A9CBD8!important}
+html.clair .hero{background:#F1F6FB;border-color:#CBD5E3}
+html.clair .hero .facturer.payer{border-top-color:#CBD5E3}
+html.clair .hero .fl,html.clair .grosbouton.ok,html.clair #suChips button.sel,html.clair #apPetite.ok,html.clair #apA4.ok{background:#0A6E86;border-color:#0A6E86;color:#fff}
+html.clair .puce{border-color:#A9CBD8;background:#EEF7FA}
+html.clair .m{background:color-mix(in srgb,var(--c) 7%,#fff);border-color:color-mix(in srgb,var(--c) 45%,#CBD5E3)}
+html.clair .pt,html.clair .t::before{box-shadow:none}
+html.clair .anneau{background:conic-gradient(var(--c) calc(var(--p)*1%),#DDE4EE 0);filter:none}
+html.clair .anneau>div{background:#fff}
+html.clair .barre{background:#DDE4EE}
+html.clair .alerte{background:#FFF7DF;border-color:#C98A00}
+html.clair .erreur{background:#FDECEF;color:#9F1734}
+html.clair .repos{background:#F3F1FF}html.clair .repos b{color:#5140C4}
+html.clair .maint{background:#FFF9E3;border-color:#C98A00}html.clair .maint b{color:#8A5A00}
+html.clair .bob.alt,html.clair .enfants.alt .bob{background:#EAF4F8}
+html.clair .bob.faible .g,html.clair #demMsg,html.clair #rErreur,html.clair [style*="#ffb3c0"],html.clair [style*="#ff8da1"]{color:#B4173C!important}
+html.clair #demOk{background:#EAF8F0;color:#101828}
+html.clair .md .mdvu{background:#EAF1FF}
+html.clair .su .barre i{background:#CBD5E3}html.clair .su .barre i.fait{background:#0B7A48}html.clair .su .barre i.ici{background:#0A6E86}
+html.clair .pj .f{background:#EAF8F0;border-color:#8CCBA9}html.clair .pj .f.mal{background:#FDECEF;border-color:#E58CA0}
+html.clair .pj .f button{border-color:#9DB4C8}html.clair .pj>button{border-color:#0A6E86;background:#EEF7FA}
+html.clair #fDem label.urgent{color:#B3121F}html.clair #fDem label.urgent small{color:#8C1A24}
+html.clair #fDem label.urgent.actif,html.clair #fDem label.urgent.actif small{color:#fff}
+html.clair #fDem .lienBtn.actif{background:#E3F2F6}html.clair #fDem .lienBtn.actif::before{color:#fff}
+html.clair .voile{background:rgba(16,24,40,.35)}
+html.clair .bas{background:#fff;border-top-color:#CBD5E3}html.clair .bas button{background:#F5F7FB;border-color:#CBD5E3}
+html.clair .dock{background:#fff;border-color:#CBD5E3;box-shadow:0 4px 18px rgba(16,24,40,.14)}
+html.clair .dock button{background:none}html.clair .dock button span{color:#33435A}
+html.clair .dock button.on,html.clair .dock button.on span{color:#0A6E86}
+html.clair .dock #dAjout{color:#fff;background:#0A6E86;box-shadow:0 3px 12px rgba(10,110,134,.35)}
+html.clair [style*="#0d151f"]{background:#F5F7FB!important;border-color:#CBD5E3!important}
+html.clair [style*="background:#1b2836"]{background:#DDE4EE!important}
+html.clair [style*="#9fb0c1"],html.clair [style*="#7f8c99"]{color:#55657C!important}
+html.clair [style*="background:#2a1a0a"]{background:#fff!important;border-color:#CBD5E3!important}
 </style>
 </head>
 <body>
@@ -471,7 +514,14 @@ body.lecture .dock .modif,body.lecture #bCam.modif{display:none!important}
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.22";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.23";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+// 26.23 : le lien consultation est sur fond blanc ; retenu, pour ne pas s'ouvrir une seconde en noir
+function fondClair(oui) {
+  document.documentElement.classList.toggle("clair", oui);
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = oui ? "#ffffff" : "#04060D";
+  try { localStorage.setItem("mklm3d_clair", oui ? "1" : ""); } catch (err) { }
+}
+try { if (localStorage.getItem("mklm3d_clair")) fondClair(true); } catch (err) { }
 var LECTURE = false;              // lien consultation (clé « lecture seule ») : on regarde, on ne modifie rien
 
 function lireConfig() {
@@ -1962,6 +2012,7 @@ function charger(ok, ko) {
       ETAT = d.etat; LU = Date.now();
       LECTURE = !!ETAT.lecture;
       document.body.className = LECTURE ? "lecture" : "";
+      fondClair(LECTURE);
       var encore = {};
       (ETAT.machines || []).forEach(function (x) { if (x.id && ENVOYES[x.id] && Date.now() - ENVOYES[x.id] < 300000) encore[x.id] = ENVOYES[x.id]; });
       ENVOYES = encore;
