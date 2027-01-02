@@ -373,6 +373,7 @@ html.clair [style*="#0d151f"]{background:#F5F7FB!important;border-color:#CBD5E3!
 html.clair [style*="background:#1b2836"]{background:#DDE4EE!important}
 html.clair [style*="#9fb0c1"],html.clair [style*="#7f8c99"]{color:#55657C!important}
 html.clair [style*="background:#2a1a0a"]{background:#fff!important;border-color:#CBD5E3!important}
+.cli.vide{border-color:#ffb3c0}.cli .lienBtn{min-width:0}
 </style>
 </head>
 <body>
@@ -514,7 +515,7 @@ html.clair [style*="background:#2a1a0a"]{background:#fff!important;border-color:
 // qui est dans le lien de l'icône (après le #, cette partie n'est jamais envoyée à GitHub).
 var CONFIG = lireConfig();
 var ETAT = null, LU = null;
-var VERSION_PAGE = "26.24";     // montrée en haut à droite : pour vérifier que c'est la bonne page
+var VERSION_PAGE = "26.25";     // montrée en haut à droite : pour vérifier que c'est la bonne page
 // 26.23 : le lien consultation est sur fond blanc ; retenu, pour ne pas s'ouvrir une seconde en noir
 function fondClair(oui) {
   document.documentElement.classList.toggle("clair", oui);
@@ -1368,8 +1369,40 @@ function annulerEnsemble() {
     document.getElementById("d" + n + "EnsInfo").textContent = ""; majEns(n);
   });
 }
+// « Pour quel client ? » : obligatoire. Le nom suit jusqu'à la facture, pour que Rentabilité relie la vente et l'achat
+var CLI = {};
+function dClient(n) {
+  return '<div class="bloc cli" id="dCli' + n + '"><h3>Pour quel client ? (obligatoire)</h3><div class="liens">' +
+    [["P", "Particulier"], ["S", "Entreprise"], ["T", "Pour le stock"]].map(function (x) { return '<button type="button" class="lienBtn" id="dCliB' + n + x[0] + '" onclick="choisirClient(' + n + ',\'' + x[0] + '\')">' + x[1] + '</button>'; }).join("") + '</div>' +
+    '<div id="dCliP' + n + '"><div class="deux2"><div>' + dChamp("dCliPre" + n, "Prénom") + '</div><div>' + dChamp("dCliNom" + n, "Nom") + '</div></div></div>' +
+    '<div id="dCliS' + n + '">' + dChamp("dCliSoc" + n, "Nom de l'entreprise ou de l'association") + '</div>' +
+    '<div id="dCliT' + n + '" class="aide" style="margin-top:8px">Pas de client : la pièce est faite pour ton stock.</div></div>';
+}
+function choisirClient(n, quoi) {
+  CLI[n] = quoi; var c = document.getElementById("d1Entreprise");
+  if (n === 1 && quoi !== "S" && c) c.checked = false;      // un particulier ou le stock n'a pas de prix Entreprise
+  majClient(n);
+}
+function clientFinal(n) {      // "" tant qu'il manque quelque chose
+  var net = function (id) { return dV(id + n).replace(/[·:\r\n]+/g, " ").replace(/\s+/g, " ").trim(); };
+  if (CLI[n] === "T") return "STOCK";
+  if (CLI[n] === "S") return net("dCliSoc").length > 1 ? net("dCliSoc").slice(0, 60) : "";
+  return net("dCliPre").length > 1 && net("dCliNom").length > 1 ? (net("dCliPre") + " " + net("dCliNom").toUpperCase()).slice(0, 60) : "";
+}
+function majClient(n) {
+  if (!CLI[n]) CLI[n] = "P";
+  if (n === 1 && dC("d1Entreprise")) CLI[1] = "S";      // case « Entreprise » (prix fixé à la main) : le nom de l'entreprise est obligatoire
+  ["P", "S", "T"].forEach(function (q) {
+    var b = document.getElementById("dCliB" + n + q), on = CLI[n] === q; if (!b) return;
+    b.className = "lienBtn" + (on ? " actif" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
+    document.getElementById("dCli" + q + n).style.display = on ? "" : "none";
+  });
+  var ok = !!clientFinal(n), e = document.getElementById("demBtn" + n); if (!e || DEM.envoi) return;
+  e.disabled = !ok; e.textContent = ok ? "Envoyer la demande" : CLI[n] === "S" ? "Indique d'abord l'entreprise" : "Indique d'abord le client"; document.getElementById("dCli" + n).classList.toggle("vide", !ok);
+}
 function construireDemande() {
-  var a = dEnsemble(1) + '<div class="avecUrg"><div><div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
+  CLI = {};
+  var a = dClient(1) + dEnsemble(1) + '<div class="avecUrg"><div><div class="cases">' + dCase("d1Devis", "Devis") + dCase("d1Commande", "Commande") + '</div>' +
     '<div class="cases">' + dCase("d1PieceTest", "Pièce test") + dCase("d1Entreprise", "Entreprise") + '</div></div>' + dUrgent(1) + '</div><div class="aide" style="margin:-4px 0 8px">Coche si c\'est un essai : il ne sera pas facturé. Coche « Entreprise » : le prix sera fixé à la main, sans reprendre les produits du catalogue.</div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>';
   for (var i = 1; i <= 4; i++) {
@@ -1392,7 +1425,7 @@ function construireDemande() {
   document.getElementById("demF1").innerHTML = a;
   DEM.joints = {}; for (var k = 1; k <= 4; k++) majJoints(k);
   var b = '<h2 style="text-align:center;font-size:15px;letter-spacing:.04em;color:var(--texte);text-transform:none">Commande boule de Noël</h2>' +
-    '<div class="bloc"><h3>Type de boule (un seul choix)</h3><div class="avecUrg"><div><div class="cases">' + dRadio("d2Type", "d2TypeS", "statique", "Boules statiques") + '</div><div class="cases">' + dRadio("d2Type", "d2TypeT", "tournante", "Boules tournantes") + '</div></div>' + dUrgent(2) + '</div>' +
+    dClient(2) + '<div class="bloc"><h3>Type de boule (un seul choix)</h3><div class="avecUrg"><div><div class="cases">' + dRadio("d2Type", "d2TypeS", "statique", "Boules statiques") + '</div><div class="cases">' + dRadio("d2Type", "d2TypeT", "tournante", "Boules tournantes") + '</div></div>' + dUrgent(2) + '</div>' +
     '<div class="aide">Pour un mélange, fais deux demandes et relie-les avec le même nom (plus bas).</div></div>' +
     '<div class="bloc"><h3>Description de l\'objet</h3>' +
     '<div id="d2Total" style="margin:14px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;font-weight:700">Quantité totale : <span id="d2TotalN">0</span> boule(s)</div>';
@@ -1405,6 +1438,8 @@ function construireDemande() {
     '<div id="demMsg2" class="msg" style="color:#ffb3c0;font-size:13px"></div><button class="grosbouton ok" id="demBtn2" onclick="envoyerDemande(2)">Envoyer la demande</button>' +
     '<button class="grosbouton" onclick="retourDemande()">Retour</button>';
   document.getElementById("demF2").innerHTML = b;
+  [1, 2].forEach(function (n) { document.getElementById("dCli" + n).oninput = function () { majClient(n); }; majClient(n); });
+  document.getElementById("d1Entreprise").onchange = function () { majClient(1); };
   appliquerEns(); remplirProduits();
   ["d1QNormale", "d1QSup", "d1QExtreme"].forEach(function (id, _k, tous) {       // une seule qualité à la fois
     document.getElementById(id).onchange = function () { if (this.checked) tous.forEach(function (autre) { if (autre !== id) document.getElementById(autre).checked = false; }); };
@@ -1495,6 +1530,9 @@ function composerDemande(n) {
     client = "Boules de Noël" + (prenoms.length ? " : " + prenoms.join(", ") : "");
   }
   client = client.slice(0, 80);
+  var pour = clientFinal(n);      // à la fin : suit chaque objet quand l'Atelier sépare un devis
+  if (!pour) manque.unshift("Pour quel client : le prénom et le nom, l'entreprise, ou « Pour le stock »");
+  else l.push(pour === "STOCK" ? "Pour le stock" : "Pour le client : " + pour);
   var coche = dC("d" + n + "Ens"), lienB = n === 2 && dC("d2EnsB"), nomEns = dV("d" + n + "EnsNom").slice(0, 60), eo = lireEns();
   if ((coche || lienB) && !nomEns) manque.push("Le nom de l'ensemble (par exemple « Noël Dupont »)");
   if (manque.length) erreur = "Il manque :\n• " + manque.join("\n• ");
@@ -1524,7 +1562,7 @@ function envoyerDemande(n) {
   m.textContent = "";
   if (!DEM.rid[n]) DEM.rid[n] = nouvelIdDemande();       // même numéro si on réessaie : jamais deux commandes pour la même demande
   DEM.envoi = true; b.disabled = true; b.textContent = "Envoi…";
-  function fini() { DEM.envoi = false; b.disabled = false; b.textContent = "Envoyer la demande"; }
+  function fini() { DEM.envoi = false; b.disabled = false; b.textContent = "Envoyer la demande"; majClient(n); }
   var rid = DEM.rid[n], snap = snapshotForme(n), fic = fichierPret(n);
   // fichiers déjà partis pour cette demande : un nouvel essai ne renvoie que ceux qui manquent
   var up = DEM.envoye[rid] || (DEM.envoye[rid] = {});
@@ -1713,7 +1751,7 @@ function snapshotForme(n) {
   var o = {}, z = document.getElementById("demF" + n);
   if (!z) return o;
   Array.prototype.forEach.call(z.querySelectorAll("input,select,textarea"), function (e) {
-    if (!e.id || e.type === "file" || /Ens|Urg|PieceTest/.test(e.id) || /^d1S\d$/.test(e.id)) return;
+    if (!e.id || e.type === "file" || /Ens|Urg|PieceTest|^dCli/.test(e.id) || /^d1S\d$/.test(e.id)) return;
     o[e.id] = (e.type === "checkbox" || e.type === "radio") ? e.checked : e.value;
   });
   return o;
@@ -1790,7 +1828,8 @@ function recommander(rid) {
     if (e.type === "checkbox" || e.type === "radio") e.checked = !!o[id]; else e.value = o[id];
   });
   if (n === 2) { majTotalBoules(); majLibelleLienB(); }
-  var m = document.getElementById("demMsg" + n); if (m) m.textContent = "Demande reprise : vérifie, change ce que tu veux, puis envoie.";
+  majClient(n);
+  var m = document.getElementById("demMsg" + n); if (m) m.textContent = "Demande reprise : indique le client, vérifie, change ce que tu veux, puis envoie.";
 }
 
 // ---------- 26.12 a : photo de la pièce finie (iPhone) -> commande du Carnet
